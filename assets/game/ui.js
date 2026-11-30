@@ -306,94 +306,161 @@ class GameUI {
 
   async loadWizardPlanets() {
     const list = document.getElementById('planets-list');
-    list.innerHTML = 'Caricamento pianeti attivi...';
-
-    const res = await this.net.getPlanets();
-    list.innerHTML = '';
+    list.innerHTML = '<div style="color: #aaa; padding: 0.8rem;">🛰️ Rilevamento teatri operativi galattici in corso...</div>';
     const btnNext = document.getElementById('btn-step-1-next');
     btnNext.disabled = true;
 
-    for (const p of res.planets || []) {
-      const item = document.createElement('div');
-      item.className = 'wizard-item';
-      item.innerHTML = `
-        <div style="font-family: var(--hd-font-condensed); font-weight: 700; color: #fff;">${p.name}</div>
-        <div style="font-size: 0.75rem; color: #aaa;">Fazione: ${p.faction}</div>
-        <div style="font-size: 0.75rem; color: #aaa;">Bioma: ${p.biome}</div>
-        <div style="font-size: 0.8rem; color: var(--game-accent); margin-top: 0.2rem;">Difficoltà: x${p.difficulty_coef}</div>
+    try {
+      const res = await this.net.getPlanets();
+      list.innerHTML = '';
+
+      const planets = res && res.planets && res.planets.length > 0 ? res.planets : [];
+      if (planets.length === 0) {
+        list.innerHTML = `
+          <div style="color: #f87171; padding: 0.8rem; text-align: center;">
+            <p>Nessun teatro operativo attivo rilevato al momento.</p>
+            <button id="btn-retry-planets" class="hud-btn" style="margin-top: 0.5rem; cursor: pointer;">Riprova</button>
+          </div>
+        `;
+        document.getElementById('btn-retry-planets')?.addEventListener('click', () => this.loadWizardPlanets());
+        return;
+      }
+
+      for (const p of planets) {
+        const item = document.createElement('div');
+        item.className = 'wizard-item';
+        item.innerHTML = `
+          <div style="font-family: var(--hd-font-condensed); font-weight: 700; color: #fff;">${p.name}</div>
+          <div style="font-size: 0.75rem; color: #aaa;">Fazione: ${p.faction}</div>
+          <div style="font-size: 0.75rem; color: #aaa;">Bioma: ${p.biome}</div>
+          <div style="font-size: 0.8rem; color: var(--game-accent); margin-top: 0.2rem;">Difficoltà: x${p.difficulty_coef}</div>
+        `;
+        item.onclick = () => {
+          list.querySelectorAll('.wizard-item').forEach(el => el.classList.remove('selected'));
+          item.classList.add('selected');
+          this.wizardState.planet = p.name;
+          this.wizardState.faction = p.faction;
+          this.wizardState.biome = p.biome;
+          btnNext.disabled = false;
+        };
+        list.appendChild(item);
+      }
+    } catch (err) {
+      console.error('[WIZARD] Errore caricamento pianeti:', err);
+      list.innerHTML = `
+        <div style="color: #f87171; padding: 0.8rem; text-align: center;">
+          <p>⚠️ Rete galattica non raggiungibile o server occupato.</p>
+          <button id="btn-retry-planets" class="hud-btn" style="margin-top: 0.5rem; cursor: pointer;">Riprova</button>
+        </div>
       `;
-      item.onclick = () => {
-        list.querySelectorAll('.wizard-item').forEach(el => el.classList.remove('selected'));
-        item.classList.add('selected');
-        this.wizardState.planet = p.name;
-        this.wizardState.faction = p.faction;
-        this.wizardState.biome = p.biome;
-        btnNext.disabled = false;
-      };
-      list.appendChild(item);
+      document.getElementById('btn-retry-planets')?.addEventListener('click', () => this.loadWizardPlanets());
     }
   }
 
   async loadWizardMissions() {
     const list = document.getElementById('missions-list');
-    list.innerHTML = 'Caricamento missioni disponibili...';
-
-    const res = await this.net.getMissions(this.wizardState.faction);
-    list.innerHTML = '';
+    list.innerHTML = '<div style="color: #aaa; padding: 0.8rem;">Caricamento missioni disponibili...</div>';
     const btnNext = document.getElementById('btn-step-2-next');
     btnNext.disabled = true;
 
-    for (const m of res.missions || []) {
-      const item = document.createElement('div');
-      item.className = 'wizard-item';
-      item.innerHTML = `
-        <div style="font-family: var(--hd-font-condensed); font-weight: 700; color: #fff;">${m.name}</div>
-        <div style="font-size: 0.75rem; color: #aaa; margin: 0.2rem 0;">${m.description}</div>
-        <div style="font-size: 0.75rem; color: #888;">Max Turni: ${m.max_turns} | Punti Base: ${m.base_score}</div>
+    try {
+      const res = await this.net.getMissions(this.wizardState.faction);
+      list.innerHTML = '';
+
+      const missions = res && res.missions && res.missions.length > 0 ? res.missions : [];
+      if (missions.length === 0) {
+        list.innerHTML = `
+          <div style="color: #f87171; padding: 0.8rem; text-align: center;">
+            <p>Nessuna missione disponibile per questa fazione.</p>
+            <button id="btn-retry-missions" class="hud-btn" style="margin-top: 0.5rem; cursor: pointer;">Riprova</button>
+          </div>
+        `;
+        document.getElementById('btn-retry-missions')?.addEventListener('click', () => this.loadWizardMissions());
+        return;
+      }
+
+      for (const m of missions) {
+        const item = document.createElement('div');
+        item.className = 'wizard-item';
+        item.innerHTML = `
+          <div style="font-family: var(--hd-font-condensed); font-weight: 700; color: #fff;">${m.name}</div>
+          <div style="font-size: 0.75rem; color: #aaa; margin: 0.2rem 0;">${m.description}</div>
+          <div style="font-size: 0.75rem; color: #888;">Max Turni: ${m.max_turns} | Punti Base: ${m.base_score}</div>
+        `;
+        item.onclick = () => {
+          list.querySelectorAll('.wizard-item').forEach(el => el.classList.remove('selected'));
+          item.classList.add('selected');
+          this.wizardState.missionType = m.id;
+          btnNext.disabled = false;
+        };
+        list.appendChild(item);
+      }
+    } catch (err) {
+      console.error('[WIZARD] Errore caricamento missioni:', err);
+      list.innerHTML = `
+        <div style="color: #f87171; padding: 0.8rem; text-align: center;">
+          <p>⚠️ Errore durante il recupero delle missioni.</p>
+          <button id="btn-retry-missions" class="hud-btn" style="margin-top: 0.5rem; cursor: pointer;">Riprova</button>
+        </div>
       `;
-      item.onclick = () => {
-        list.querySelectorAll('.wizard-item').forEach(el => el.classList.remove('selected'));
-        item.classList.add('selected');
-        this.wizardState.missionType = m.id;
-        btnNext.disabled = false;
-      };
-      list.appendChild(item);
+      document.getElementById('btn-retry-missions')?.addEventListener('click', () => this.loadWizardMissions());
     }
   }
 
   async loadWizardCards() {
     const list = document.getElementById('cards-list');
-    list.innerHTML = 'Caricamento carte disponibili...';
-
-    const res = await this.net.getEligibleCards();
-    list.innerHTML = '';
+    list.innerHTML = '<div style="color: #aaa; padding: 0.8rem;">Caricamento carte disponibili...</div>';
     const btnStart = document.getElementById('btn-start-game');
     this.wizardState.selectedCards = [];
     btnStart.disabled = true;
 
-    for (const c of res.cards || []) {
-      const item = document.createElement('div');
-      item.className = 'wizard-item';
-      item.innerHTML = `
-        <div style="font-family: var(--hd-font-condensed); font-weight: 700; color: #fff;">${c.name}</div>
-        <div style="font-size: 0.75rem; color: #aaa; text-transform: uppercase;">${c.rarity}</div>
-      `;
-      item.onclick = () => {
-        const idx = this.wizardState.selectedCards.indexOf(c.card_id);
-        if (idx >= 0) {
-          this.wizardState.selectedCards.splice(idx, 1);
-          item.classList.remove('selected');
-        } else {
-          if (this.wizardState.selectedCards.length >= 4) {
-            alert('Puoi selezionare al massimo 4 carte per la squadra.');
-            return;
+    try {
+      const res = await this.net.getEligibleCards();
+      list.innerHTML = '';
+
+      const cards = res && res.cards && res.cards.length > 0 ? res.cards : [];
+      if (cards.length === 0) {
+        list.innerHTML = `
+          <div style="color: #f87171; padding: 0.8rem; text-align: center;">
+            <p>Nessuna carta EDST idonea trovata nel tuo inventario.</p>
+          </div>
+        `;
+        return;
+      }
+
+      for (const c of cards) {
+        const item = document.createElement('div');
+        item.className = 'wizard-item';
+        item.innerHTML = `
+          <div style="font-family: var(--hd-font-condensed); font-weight: 700; color: #fff;">${c.name}</div>
+          <div style="font-size: 0.75rem; color: #aaa; text-transform: uppercase;">${c.rarity}</div>
+        `;
+        item.onclick = () => {
+          const idx = this.wizardState.selectedCards.indexOf(c.card_id);
+          if (idx >= 0) {
+            this.wizardState.selectedCards.splice(idx, 1);
+            item.classList.remove('selected');
+          } else {
+            if (this.wizardState.selectedCards.length >= 4) {
+              alert('Puoi selezionare al massimo 4 carte per la squadra.');
+              return;
+            }
+            this.wizardState.selectedCards.push(c.card_id);
+            item.classList.add('selected');
           }
-          this.wizardState.selectedCards.push(c.card_id);
-          item.classList.add('selected');
-        }
-        btnStart.disabled = !(this.wizardState.selectedCards.length >= 2 && this.wizardState.selectedCards.length <= 4);
-      };
-      list.appendChild(item);
+          btnStart.disabled = !(this.wizardState.selectedCards.length >= 2 && this.wizardState.selectedCards.length <= 4);
+        };
+        list.appendChild(item);
+      }
+    } catch (err) {
+      console.error('[WIZARD] Errore caricamento carte:', err);
+      list.innerHTML = `
+        <div style="color: #f87171; padding: 0.8rem; text-align: center;">
+          <p>⚠️ Errore nel recupero della collezione carte.</p>
+          <button id="btn-retry-cards" class="hud-btn" style="margin-top: 0.5rem; cursor: pointer;">Riprova</button>
+        </div>
+      `;
+      document.getElementById('btn-retry-cards')?.addEventListener('click', () => this.loadWizardCards());
     }
   }
 
