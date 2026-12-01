@@ -613,7 +613,7 @@
           const data = await resp.json();
           renderTable(data.leaderboard, data.my_rank);
           renderPersonalMissions(data.my_missions);
-          populateSeasonDropdown(data.season);
+          populateSeasonDropdown(data.season, data.seasons);
         } else {
           renderMessage('Errore caricamento classifica.', true);
           renderPersonalMissions(null);
@@ -662,13 +662,21 @@
       });
     }
 
-    function populateSeasonDropdown(currentSeason) {
+    function populateSeasonDropdown(currentSeason, seasons = []) {
       const select = document.getElementById('season-select');
       if (select.options.length > 0) return;
-      const option = document.createElement('option');
-      option.value = currentSeason;
-      option.textContent = currentSeason || 'Stagione corrente';
-      select.appendChild(option);
+      const availableSeasons = Array.isArray(seasons) ? seasons : [];
+      const options = [...new Set([currentSeason, ...availableSeasons].filter(Boolean))]
+        .sort()
+        .reverse();
+
+      for (const season of options) {
+        const option = document.createElement('option');
+        option.value = season;
+        option.textContent = season;
+        select.appendChild(option);
+      }
+      select.value = currentSeason;
     }
 
     // Colonna sonora: playlist casuale da soundtracks.json

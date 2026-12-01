@@ -11,6 +11,22 @@ import { hexToPixel, pixelToHex, toOffset, fromOffset } from './hex.js';
 
 const SQRT3 = Math.sqrt(3.0);
 
+/**
+ * Risolve il tipo di un'unità provando i campi più comuni
+ * (il server può chiamarlo in vari modi). Restituisce null se assente.
+ */
+function resolveUnitType(u) {
+  const candidates = [
+    u.archetype, u.type, u.kind, u.unit_type, u.enemy_type,
+    u.role, u.class, u.rank, u.category,
+  ];
+  for (const c of candidates) {
+    if (typeof c === 'string' && c.trim()) return c.trim();
+    if (typeof c === 'number' && Number.isFinite(c)) return String(c);
+  }
+  return null;
+}
+
 // Colori terreno
 const TERRAIN_COLORS = {
   0: '#141824', // Pianura / aperta
@@ -85,6 +101,14 @@ export class HexRenderer {
 
     window.addEventListener('pointerup', () => {
       this.isDragging = false;
+    });
+
+    // Uscita dal canvas: nascondi hover e tooltip
+    this.canvas.addEventListener('pointerleave', () => {
+      if (this.hoverHex) {
+        this.hoverHex = null;
+        this.render();
+      }
     });
 
     // Zoom con rotella
@@ -347,5 +371,118 @@ export class HexRenderer {
     }
 
     ctx.restore();
+
+    // 8. Tooltip hover unità (nome + tipo), in coordinate schermo
+    this.drawUnitTooltip(ctx);
   }
+
+  /**
+   * Restituisce l'unità (giocatore o nemico) sull'esagono in hover, se presente.
+   */
+  getHoveredUnit() {
+    if (!this.gameState || !this.hoverHex) return null;
+    const { q, r } = this.hoverHex;
+    const onHex = (u) => u.alive && u.hex && u.hex[0] === q && u.hex[1] === r;
+
+    const player = (this.gameState.units || []).find(onHex);
+    if (player) return { unit: player, kind: 'player' };
+
+    const enemy = (this.gameState.enemies || []).find(onHex);
+    if (enemy) return { unit: enemy, kind: 'enemy' };
+
+    return null;
+  }
+
+  /**
+   * Disegna il tooltip con nome e tipo dell'unità in hover.
+   */
+  drawUnitTooltip(ctx) {
+    if (this.isDragging) return; // nascondi durante il pan
+    const hovered = this.getHoveredUnit();
+    if (!hovered) return;
+    const { unit, kind } = hovered;
+
+    const name = unit.name != null && String(unit.name).trim() ? String(unit.name) : '—';
+    const resolvedType = resolveUnitType(unit);
+    const typeLabel = `Tipo: ${resolvedType || (kind === 'enemy' ? 'Nemico' : 'EDST')}`;
+
+    // Posizione in coordinate schermo (trasformazione camera applicata a mano)
+    const { x, y } = hexToPixel(unit.hex[0], unit.hex[1], this.radius);
+    const sx = x * this.camera.zoom + this.camera.x;
+    const sy = y * this.camera.zoom + this.camera.y;
+
+    const nameFont = 'bold 13px sans-serif';
+    const typeFont = '11px sans-serif';
+    const padX = 9;
+    const padY = 7;
+    const lineGap = 4;
+    const nameH = 13;
+    const typeH = 11;
+    const margin = 4;
+    const offset = this.radius * this.camera.zoom + 8;
+
+    ctx.save();
+
+    ctx.font = nameFont;
+    const nameW = ctx.measureText(name).width;
+    ctx.font = typeFont;
+    const typeW = ctx.measureText(typeLabel).width;
+
+    const boxW = Math.ceil(Math.max(nameW, typeW)) + padX * 2;
+    const boxH = padY * 2 + nameH + lineGap + typeH;
+
+    // Sopra l'unità; se non c'è spazio in alto, sotto. Sempre dentro il canvas.
+    let bx = sx - boxW / 2;
+    let by = sy - offset - boxH;
+    if (by < margin) by = sy + offset;
+    bx = Math.max(margin, Math.min(this.width - boxW - margin, bx));
+    by = Math.max(margin, Math.min(this.height - boxH - margin, by));
+
+    // Sfondo box
+    ctx.fillStyle = 'rgba(10, 14, 22, 0.95)';
+    ctx.strokeStyle = '#2a364f';
+    ctx.lineWidth = 1;
+    roundRectPath(ctx, bx, by, boxW, boxH, 3);
+    ctx.fill();
+    ctx.stroke();
+
+    // Piccola tacca colorata (alleato blu / nemico rosso)
+    ctx.fillStyle = kind === 'enemy' ? '#ef4444' : '#3b82f6';
+    ctx.fillRect(bx, by + 2, 3, boxH - 4);
+
+    // Nome unità
+    ctx.fillStyle = '#ffffff';
+    ctx.font = nameFont;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.fillText(name, bx + padX, by + padY);
+
+    // Tipo unità
+    ctx.fillStyle = '#9ca3af';
+    ctx.font = typeFont;
+    ctx.fillText(typeLabel, bx + padX, by + padY + nameH + lineGap);
+
+    ctx.restore();
+  }
+}
+
+/**
+ * Traccia un rettangolo con angoli arrotondati.
+ */
+function roundRectPath(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  if (typeof ctx.roundRect === 'function') {
+    ctx.roundRect(x, y, w, h, r);
+    return;
+  }
+  ctx.moveTo(x + r, y);
+  ctx.lineTo(x + w - r, y);
+  ctx.arcTo(x + w, y, x + w, y + r, r);
+  ctx.lineTo(x + w, y + h - r);
+  ctx.arcTo(x + w, y + h, x + w - r, y + h, r);
+  ctx.lineTo(x + r, y + h);
+  ctx.arcTo(x, y + h, x, y + h - r, r);
+  ctx.lineTo(x, y + r);
+  ctx.arcTo(x, y, x + r, y, r);
+  ctx.closePath();
 }
