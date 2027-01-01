@@ -219,6 +219,7 @@
       align-items: center;
       justify-content: center;
       border-bottom: 1px solid var(--common-border);
+      overflow: hidden;
     }
 
     #visualizer-canvas {
@@ -228,6 +229,7 @@
       width: 100%;
       height: 100%;
       display: block;
+      z-index: 1;
     }
 
     .visualizer-overlay {
@@ -240,54 +242,63 @@
       padding: 1rem;
       font-family: 'Barlow Condensed', sans-serif;
       font-size: 0.75rem;
-      color: rgba(232, 224, 204, 0.4);
+      color: rgba(232, 224, 204, 0.5);
       letter-spacing: 0.05em;
       text-transform: uppercase;
+      z-index: 2;
     }
 
     .telemetry-row {
       display: flex;
       justify-content: space-between;
       width: 100%;
+      gap: 0.5rem;
     }
 
     .telemetry-box {
-      background: rgba(10, 22, 40, 0.7);
-      border: 1px solid rgba(255, 255, 255, 0.05);
-      padding: 0.35rem 0.65rem;
+      background: rgba(10, 22, 40, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      padding: 0.3rem 0.6rem;
       border-radius: 4px;
       backdrop-filter: blur(4px);
     }
 
     .audio-fallback-badge {
       display: none;
-      background: rgba(192, 40, 28, 0.2);
+      background: rgba(192, 40, 28, 0.25);
       border: 1px solid var(--red);
-      color: #ff8888;
-      padding: 2px 6px;
+      color: #ff9898;
+      padding: 2px 8px;
       border-radius: 3px;
       font-size: 0.65rem;
+      align-self: center;
     }
 
-    /* Mode controls for visualizer */
-    .viz-mode-selector {
+    /* Mode toolbar in header */
+    .viz-toolbar {
       display: flex;
-      gap: 0.5rem;
-      pointer-events: auto;
+      align-items: center;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+      justify-content: flex-end;
     }
 
     .viz-mode-btn {
       background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       color: var(--text);
-      padding: 0.25rem 0.5rem;
-      border-radius: 3px;
+      padding: 0.28rem 0.6rem;
+      border-radius: 4px;
       cursor: pointer;
       font-family: 'Barlow Condensed', sans-serif;
-      font-size: 0.7rem;
-      letter-spacing: 0.05em;
+      font-size: 0.75rem;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
       transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      line-height: 1.2;
     }
 
     .viz-mode-btn:hover {
@@ -301,6 +312,270 @@
       color: var(--darker);
       border-color: var(--yellow);
       font-weight: 700;
+    }
+
+    .viz-mode-btn.nav-step {
+      padding: 0.28rem 0.45rem;
+      font-size: 0.7rem;
+    }
+
+    .viz-mode-btn.catalog-btn {
+      min-width: 145px;
+      justify-content: space-between;
+      border-color: rgba(245, 196, 0, 0.35);
+      background: rgba(245, 196, 0, 0.08);
+    }
+
+    .viz-mode-btn.catalog-btn .mode-count {
+      opacity: 0.65;
+      font-size: 0.68rem;
+    }
+
+    .viz-mode-btn.fx-active {
+      border-color: var(--neon-blue);
+      color: var(--neon-blue);
+      background: rgba(0, 229, 255, 0.12);
+    }
+
+    .viz-mode-btn.auto-active {
+      border-color: var(--neon-green);
+      color: var(--neon-green);
+    }
+
+    /* Overlay Catalog Picker */
+    .viz-drawer {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      background: rgba(4, 9, 18, 0.94);
+      backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      padding: 1rem 1.2rem;
+      gap: 0.85rem;
+      overflow-y: auto;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(6px);
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .viz-drawer.open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    .viz-drawer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--common-border);
+      padding-bottom: 0.5rem;
+    }
+
+    .viz-drawer-title {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 800;
+      font-size: 0.95rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--yellow);
+    }
+
+    .viz-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .viz-group-label {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .viz-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+      gap: 0.45rem;
+    }
+
+    .viz-card {
+      background: rgba(20, 32, 54, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      padding: 0.55rem 0.65rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      text-align: left;
+      transition: all 0.15s;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .viz-card:hover {
+      background: rgba(245, 196, 0, 0.12);
+      border-color: rgba(245, 196, 0, 0.55);
+      color: var(--yellow);
+    }
+
+    .viz-card.active {
+      background: var(--yellow);
+      color: var(--darker);
+      border-color: var(--yellow);
+    }
+
+    .viz-card-tag {
+      font-size: 0.6rem;
+      padding: 1px 4px;
+      border-radius: 2px;
+      background: rgba(255, 255, 255, 0.1);
+      color: rgba(232, 224, 204, 0.75);
+      font-weight: 600;
+    }
+
+    .viz-card.active .viz-card-tag {
+      background: rgba(0, 0, 0, 0.22);
+      color: var(--darker);
+    }
+
+    /* FX / Style compact bar */
+    .viz-fx-bar {
+      position: absolute;
+      left: 0.75rem;
+      right: 0.75rem;
+      bottom: 0.75rem;
+      z-index: 6;
+      background: rgba(6, 13, 25, 0.9);
+      border: 1px solid rgba(245, 196, 0, 0.3);
+      border-radius: 8px;
+      backdrop-filter: blur(12px);
+      padding: 0.75rem 0.9rem;
+      display: none;
+      flex-direction: column;
+      gap: 0.65rem;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.65);
+    }
+
+    .viz-fx-bar.open {
+      display: flex;
+    }
+
+    .viz-fx-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .viz-fx-label {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      min-width: 66px;
+    }
+
+    .viz-swatches {
+      display: flex;
+      gap: 0.4rem;
+      flex: 1;
+      flex-wrap: wrap;
+    }
+
+    .viz-swatch {
+      height: 24px;
+      min-width: 58px;
+      padding: 0 0.45rem;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #fff;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: transform 0.12s, box-shadow 0.12s;
+    }
+
+    .viz-swatch:hover {
+      transform: translateY(-1px);
+    }
+
+    .viz-swatch.active {
+      box-shadow: 0 0 0 2px #fff, 0 0 10px rgba(245, 196, 0, 0.5);
+    }
+
+    .viz-sliders-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(120px, 1fr));
+      gap: 0.75rem;
+      flex: 1;
+    }
+
+    @media (max-width: 640px) {
+      .viz-sliders-grid {
+        grid-template-columns: 1fr;
+      }
+      .viz-mode-btn.catalog-btn {
+        min-width: 110px;
+      }
+    }
+
+    .viz-slider-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .viz-slider-head {
+      display: flex;
+      justify-content: space-between;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text);
+    }
+
+    .viz-slider-val {
+      color: var(--yellow);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .viz-slider-item input[type="range"] {
+      width: 100%;
+      accent-color: var(--yellow);
+      height: 4px;
+      cursor: pointer;
+    }
+
+    .viz-auto-group {
+      display: flex;
+      gap: 0.3rem;
+      flex-wrap: wrap;
+      flex: 1;
+    }
+
+    .viz-cover-select {
+      display: flex;
+      gap: 0.3rem;
+      flex-wrap: wrap;
+      align-items: center;
     }
 
     /* Player Console / Controls */
@@ -777,6 +1052,22 @@
   <!-- Audio element -->
   <audio id="audio-engine" crossorigin="anonymous"></audio>
 
+  <!-- Filtri SVG per palette e bloom del visualizzatore (0 overhead quando disattivati) -->
+  <svg id="spectrum-filters" xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute;pointer-events:none;">
+    <filter id="viz-tone" color-interpolation-filters="sRGB">
+      <feColorMatrix type="saturate" values="0" />
+      <feComponentTransfer>
+        <feFuncR type="table" />
+        <feFuncG type="table" />
+        <feFuncB type="table" />
+      </feComponentTransfer>
+    </filter>
+    <filter id="viz-bloom" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="3" result="soft" />
+      <feComposite in="SourceGraphic" in2="soft" operator="arithmetic" k2="1" k3="0" />
+    </filter>
+  </svg>
+
   <!-- Header -->
   <header>
     <div class="brand">
@@ -805,19 +1096,21 @@
 
     <!-- Player Area (Left) -->
     <div class="panel player-area">
-      <div class="panel-header">
+      <div class="panel-header" style="flex-wrap: wrap; gap: 0.6rem;">
         <div class="panel-title">Visualizzatore di Frequenza Tattica</div>
-        <div class="viz-mode-selector" id="viz-modes">
-          <button class="viz-mode-btn active" data-mode="bars">Barre Winamp</button>
-          <button class="viz-mode-btn" data-mode="wave">Oscilloscopio</button>
-          <button class="viz-mode-btn" data-mode="nebula">Nebulosa Orbitale</button>
-          <button class="viz-mode-btn" data-mode="warp">Iperspazio</button>
-          <button class="viz-mode-btn" data-mode="terrain">Campo di Battaglia</button>
+        <div class="viz-toolbar" id="viz-toolbar">
+          <button class="viz-mode-btn nav-step" id="btn-viz-prev" title="Visualizzatore precedente (←)">&#9664;</button>
+          <button class="viz-mode-btn catalog-btn" id="btn-viz-catalog" title="Apri catalogo visualizzatori">
+            <span id="viz-current-label">Barre Winamp</span>
+            <span class="mode-count" id="viz-current-index">1/21</span>
+          </button>
+          <button class="viz-mode-btn nav-step" id="btn-viz-next" title="Visualizzatore successivo (→)">&#9654;</button>
+          <button class="viz-mode-btn" id="btn-viz-fx" title="Palette, Glow, Gain, Velocità e Auto-Rotazione">FX / Stile</button>
         </div>
       </div>
 
       <!-- Interactive Canvas -->
-      <div class="visualizer-container">
+      <div class="visualizer-container" id="visualizer-container">
         <div class="visualizer-bg" id="visualizer-bg"></div>
         <canvas id="visualizer-canvas"></canvas>
         <div class="visualizer-overlay">
@@ -827,8 +1120,55 @@
             <div class="telemetry-box" id="viz-telemetry-right">CH: MONO-L/R</div>
           </div>
           <div class="telemetry-row" style="align-items: flex-end;">
-            <div class="telemetry-box">SYSTEM ID: SEC-DS-2026</div>
+            <div class="telemetry-box" id="viz-system-id">FFT: 1024 · 48 BANDE LOG</div>
             <div class="telemetry-box" id="signal-db">POTENZA: -INF DB</div>
+          </div>
+        </div>
+
+        <!-- Catalogo overlay delle 21 modalità -->
+        <div class="viz-drawer" id="viz-catalog-drawer" aria-hidden="true">
+          <div class="viz-drawer-header">
+            <span class="viz-drawer-title">Catalogo Visualizzatori (21 Modalità)</span>
+            <div style="display:flex;gap:0.4rem;align-items:center;">
+              <div class="viz-cover-select" id="viz-cover-variants" title="Illustrazione di fallback per la modalità Copertina">
+                <span class="viz-fx-label" style="min-width:auto;">Scena:</span>
+                <button class="viz-mode-btn active" data-cover-variant="0">Dune</button>
+                <button class="viz-mode-btn" data-cover-variant="1">Notte Polare</button>
+                <button class="viz-mode-btn" data-cover-variant="2">Orbita</button>
+              </div>
+              <button class="viz-mode-btn" id="btn-viz-catalog-close">Chiudi (ESC)</button>
+            </div>
+          </div>
+          <div id="viz-catalog-body" style="display:flex;flex-direction:column;gap:0.85rem;"></div>
+        </div>
+
+        <!-- Barra FX / Palette / Gain / Speed / Auto -->
+        <div class="viz-fx-bar" id="viz-fx-bar" aria-hidden="true">
+          <div class="viz-fx-row">
+            <span class="viz-fx-label">Palette</span>
+            <div class="viz-swatches" id="viz-swatches"></div>
+            <button class="viz-mode-btn" id="btn-viz-fx-reset" title="Ripristina stile predefinito">↺ Reset</button>
+            <button class="viz-mode-btn" id="btn-viz-fx-close" title="Chiudi pannello FX">✕</button>
+          </div>
+          <div class="viz-fx-row">
+            <div class="viz-sliders-grid">
+              <div class="viz-slider-item">
+                <div class="viz-slider-head"><span>Bagliore</span><span class="viz-slider-val" id="val-viz-glow">0%</span></div>
+                <input type="range" id="range-viz-glow" min="0" max="100" step="5" value="0">
+              </div>
+              <div class="viz-slider-item">
+                <div class="viz-slider-head"><span>Sensibilità (Gain)</span><span class="viz-slider-val" id="val-viz-gain">100%</span></div>
+                <input type="range" id="range-viz-gain" min="50" max="200" step="5" value="100">
+              </div>
+              <div class="viz-slider-item">
+                <div class="viz-slider-head"><span>Velocità</span><span class="viz-slider-val" id="val-viz-speed">100%</span></div>
+                <input type="range" id="range-viz-speed" min="50" max="200" step="5" value="100">
+              </div>
+            </div>
+          </div>
+          <div class="viz-fx-row">
+            <span class="viz-fx-label">Auto-Cambio</span>
+            <div class="viz-auto-group" id="viz-auto-group"></div>
           </div>
         </div>
       </div>
@@ -948,13 +1288,19 @@
     let audioCtx = null;
     let analyser = null;
     let sourceNode = null;
-    let dataArray = [];
+    let freqData = new Uint8Array(512);
+    let timeData = new Uint8Array(512);
+    let bandBinMap = [];
     let isAudioCtxInitialized = false;
     let useFallbackSim = false;
 
     // Cache per le immagini delle copertine e riferimento per il Canvas
     let coverImagesCache = {};
     let currentCoverImageObj = null;
+    let coverVersion = 0;
+    let vizAutoPending = false;
+    let vizOnTrackChange = null;
+    let vizInvalidateBackdrop = null;
 
     // DOM Elements
     const audio = document.getElementById('audio-engine');
@@ -985,15 +1331,49 @@
     const signalDb = document.getElementById('signal-db');
     const fallbackBadge = document.getElementById('fallback-badge');
 
-    // Setup Canvas Resolution
+    // Setup Canvas Resolution (HiDPI sicuro, capped a 2x)
+    const vizContainer = document.getElementById('visualizer-container');
+    let canvasW = 0;
+    let canvasH = 0;
     function resizeCanvas() {
       const rect = canvas.getBoundingClientRect();
-      canvas.width = rect.width * window.devicePixelRatio;
-      canvas.height = rect.height * window.devicePixelRatio;
-      ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(1, Math.round(rect.width * dpr));
+      const h = Math.max(1, Math.round(rect.height * dpr));
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+      canvasW = w;
+      canvasH = h;
+      if (vizInvalidateBackdrop) vizInvalidateBackdrop();
     }
-    window.addEventListener('resize', resizeCanvas);
-    setTimeout(resizeCanvas, 100);
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(resizeCanvas).observe(vizContainer);
+    } else {
+      window.addEventListener('resize', resizeCanvas);
+    }
+    setTimeout(resizeCanvas, 50);
+
+    // Precalcolo mapping logaritmico FFT -> 48 bande (40 Hz - 16 kHz)
+    const BANDS = 48;
+    function buildBandBinMap(sampleRate, fftSize) {
+      const nyquist = sampleRate / 2;
+      const binCount = fftSize / 2;
+      const fMin = 40;
+      const fMax = Math.min(16000, nyquist * 0.92);
+      bandBinMap = [];
+      for (let i = 0; i < BANDS; i++) {
+        const f0 = fMin * Math.pow(fMax / fMin, i / BANDS);
+        const f1 = fMin * Math.pow(fMax / fMin, (i + 1) / BANDS);
+        const b0 = Math.max(0, Math.min(binCount - 1, (f0 / nyquist) * binCount));
+        const b1 = Math.max(b0, Math.min(binCount - 1, (f1 / nyquist) * binCount));
+        // Leggera compensazione percettiva sulle alte frequenze
+        const tilt = 1 + (i / (BANDS - 1)) * 0.45;
+        bandBinMap.push({ b0, b1, tilt });
+      }
+    }
 
     // Initialize Web Audio API
     function initAudioContext() {
@@ -1002,9 +1382,12 @@
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
         audioCtx = new AudioContextClass();
         analyser = audioCtx.createAnalyser();
-        analyser.fftSize = 256;
+        analyser.fftSize = 1024;
+        analyser.smoothingTimeConstant = 0.2;
         const bufferLength = analyser.frequencyBinCount;
-        dataArray = new Uint8Array(bufferLength);
+        freqData = new Uint8Array(bufferLength);
+        timeData = new Uint8Array(bufferLength);
+        buildBandBinMap(audioCtx.sampleRate || 44100, analyser.fftSize);
 
         // Connect audio element source to analyser
         sourceNode = audioCtx.createMediaElementSource(audio);
@@ -1013,12 +1396,13 @@
         isAudioCtxInitialized = true;
         useFallbackSim = false;
         fallbackBadge.style.display = 'none';
-        console.log("Web Audio API successfully initialized.");
+        console.log("Web Audio API successfully initialized (FFT 1024, 48 bande log).");
       } catch (e) {
         console.warn("Web Audio API initialization failed. Falling back to procedurally simulated visualization. Error:", e);
         useFallbackSim = true;
         fallbackBadge.style.display = 'block';
-        dataArray = new Uint8Array(128);
+        freqData = new Uint8Array(512);
+        timeData = new Uint8Array(512);
       }
     }
 
@@ -1293,6 +1677,8 @@
 
         if (coverImagesCache[track.id]) {
           currentCoverImageObj = coverImagesCache[track.id];
+          coverVersion++;
+          if (vizInvalidateBackdrop) vizInvalidateBackdrop();
         } else {
           const img = new Image();
           img.src = track.coverUrl;
@@ -1300,6 +1686,8 @@
             coverImagesCache[track.id] = img;
             if (currentIndex === track.id) {
               currentCoverImageObj = img;
+              coverVersion++;
+              if (vizInvalidateBackdrop) vizInvalidateBackdrop();
             }
           };
         }
@@ -1308,6 +1696,8 @@
         vizBg.classList.remove('has-cover');
         nowPlayingCover.style.display = 'none';
         currentCoverImageObj = null;
+        coverVersion++;
+        if (vizInvalidateBackdrop) vizInvalidateBackdrop();
       }
     }
 
@@ -1328,6 +1718,10 @@
 
       // Aggiorna Playlist UI
       renderPlaylist(searchTracks.value);
+
+      if (playImmediately && vizOnTrackChange) {
+        vizOnTrackChange();
+      }
 
       if (playImmediately) {
         // Must initialize audio context on user action
@@ -1535,495 +1929,1770 @@
       renderPlaylist(e.target.value);
     });
 
-    // Visualizer Selector Mode
-    const vizModeBtns = document.querySelectorAll('.viz-mode-btn');
-    vizModeBtns.forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        vizModeBtns.forEach(b => b.classList.remove('active'));
-        e.target.classList.add('active');
-        activeMode = e.target.getAttribute('data-mode');
+    // =========================================================================
+    // MOTORE VISUALIZZATORI DI SPETTRO AVANZATO (21 modalità, 48 bande log)
+    // Integra e potenzia i 5 visualizzatori tattici + 16 effetti PhoneBox Spectrum
+    // =========================================================================
+    const VW = 600;
+    const VH = 250;
+    const TWO_PI = Math.PI * 2;
+    const S = Math.sin;
+    const C = Math.cos;
+    const E = Math.exp;
+    const EMPTY_BANDS = new Float32Array(BANDS);
+    const ALL_ONES = new Float32Array(BANDS).fill(1);
+
+    const VIZ_PREFS_KEY = 'hd2_player_viz_prefs_v2';
+    const DEFAULT_STYLE = { color: 0, glow: 0, gain: 100, speed: 100 };
+    const VIZ_TONES = [
+      { name: 'Originale', stops: [] },
+      { name: 'Super Terra', stops: ['050400', '3a2a00', 'b88a00', 'f5c400', 'fff7c2'] },
+      { name: 'Aurora', stops: ['020509', '083740', '09a595', '70ffd0', 'edfff7'] },
+      { name: 'Sunset', stops: ['08040e', '61164a', 'e23160', 'ff9948', 'fff4bb'] },
+      { name: 'Iris', stops: ['05041a', '35168c', '804dff', 'f2a3ff', 'fff4fb'] },
+      { name: 'Glacier', stops: ['020512', '0a3377', '179cea', '8beafa', 'f6ffff'] },
+      { name: 'Amber', stops: ['080502', '683012', 'e48622', 'ffda65', 'fffce7'] }
+    ];
+    const VIZ_SCHEDULES = [
+      { label: 'Manuale', value: 0 },
+      { label: 'Per traccia', value: 'track' },
+      { label: '30 sec', value: 30 },
+      { label: '1 min', value: 60 },
+      { label: '3 min', value: 180 }
+    ];
+    const COVER_PALETTES = [
+      ['#271239', '#8e3275', '#ff6b56', '#ffe39a'],
+      ['#071933', '#15688e', '#43edc4', '#c6fddd'],
+      ['#1b0e4e', '#6839cc', '#d987ff', '#ffe1fa']
+    ];
+    const COVER_NAMES = ['DUNE', 'NOTTE POLARE', 'ORBITA'];
+    const HEATMAP_COLORS = ['#040617', '#131348', '#353099', '#732cb3', '#c33089', '#fb5e54', '#ffb74b', '#fff3ad']
+      .map((hex) => [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5), 16), 255]);
+
+    // Stato condiviso del motore
+    let vizStyle = { ...DEFAULT_STYLE };
+    let vizSchedule = 0;
+    let vizElapsed = 0;
+    let albumVariant = 0;
+    let lastFrameTime = performance.now();
+    let tPhase = 0;
+    let burstTime = 0;
+    let simPhase = 0;
+    let level = 0;
+    let bass = 0;
+    let mid = 0;
+    let treble = 0;
+    let totalEnergy = 0;
+    let previousBass = 0;
+    let lastBeat = -1;
+    let terrainOffset = 0;
+    let bpmValue = 120;
+    let bpmCounter = 0;
+    let waveHistory = [];
+
+    const rawBands = new Float32Array(BANDS);
+    const envelope = new Float32Array(BANDS);
+    const peaks = new Float32Array(BANDS);
+    const rows = Array(60).fill(EMPTY_BANDS);
+    const bursts = [];
+
+    // Offscreen caches
+    const backdropCanvas = document.createElement('canvas');
+    let backdropKey = '';
+    let litGrid = null;
+    let starsCanvas = null;
+    let matrixGrid = null;
+    let plasmaLayer = null;
+    let metalLayer = null;
+    let eqLayers = [];
+    let scopeTraces = [];
+    let matrixPaths = new WeakMap();
+    let lastWaterfallLine = null;
+
+    const waterfallStrip = document.createElement('canvas');
+    waterfallStrip.width = BANDS;
+    waterfallStrip.height = 60;
+    const waterfallCtx = waterfallStrip.getContext('2d');
+    const waterfallImage = waterfallCtx.createImageData(BANDS, 60);
+
+    // Helper deterministic PRNG
+    function seed(i) {
+      const n = S(i * 124.71 + 12) * 4356;
+      return n - Math.floor(n);
+    }
+
+    // Primitive 2D
+    function pRect(c, x, y, w, h, color) {
+      c.fillStyle = color;
+      c.fillRect(x, y, w, h);
+    }
+    function pRoundedRect(c, x, y, w, h, radius) {
+      const r = Math.min(radius, w / 2, h / 2);
+      c.beginPath();
+      c.moveTo(x + w / 2, y);
+      c.arcTo(x + w, y, x + w, y + h, r);
+      c.arcTo(x + w, y + h, x, y + h, r);
+      c.arcTo(x, y + h, x, y, r);
+      c.arcTo(x, y, x + w, y, r);
+      c.closePath();
+    }
+    function pDot(c, x, y, r, color) {
+      c.beginPath();
+      c.arc(x, y, r, 0, TWO_PI);
+      c.fillStyle = color;
+      c.fill();
+    }
+    function pRing(c, x, y, r, color, lw = 1) {
+      c.beginPath();
+      c.arc(x, y, r, 0, TWO_PI);
+      c.lineWidth = lw;
+      c.strokeStyle = color;
+      c.stroke();
+    }
+    function pLine(c, x, y, u, v, color, lw = 1) {
+      c.beginPath();
+      c.moveTo(x, y);
+      c.lineTo(u, v);
+      c.strokeStyle = color;
+      c.lineWidth = lw;
+      c.stroke();
+    }
+    function pLabel(c, text, x, y, color, size = 13) {
+      c.fillStyle = color;
+      c.font = '700 ' + size + 'px "Barlow Condensed", monospace';
+      c.textAlign = 'center';
+      c.fillText(text, x, y);
+    }
+    function pGlow(c, x, y, r, color) {
+      const fill = c.createRadialGradient(x, y, 0, x, y, r);
+      fill.addColorStop(0, color);
+      fill.addColorStop(1, 'transparent');
+      c.fillStyle = fill;
+      c.fillRect(x - r, y - r, 2 * r, 2 * r);
+    }
+    function pGradient(c, y, h, stops) {
+      const gr = c.createLinearGradient(0, y, 0, y + h);
+      stops.forEach((s, i) => gr.addColorStop(i / (stops.length - 1), s));
+      return gr;
+    }
+    function pScaleLabels(c, y = 241, color = '#a8b9bf') {
+      const labels = ['40', '100', '250', '630', '1.6k', '4k', '10k', '16k'];
+      const idxs = [0, 7, 14, 22, 29, 36, 43, 47];
+      labels.forEach((s, i) => pLabel(c, s, 23 + 11.7 * idxs[i], y, color, 12));
+    }
+
+    // Dati precalcolati per tunnel, scintille e campo stellare
+    const tunnelHoops = [new Float32Array(20), new Float32Array(20)];
+    const tunnelCorners = Array.from({ length: 10 }, (_, i) => [C((TWO_PI * (i + 0.5)) / 10), S((TWO_PI * (i + 0.5)) / 10)]);
+    const dustColors = ['#80deff', '#ff9d4b', '#ffdc95'];
+    const dustTrails = Array.from({ length: 6 }, () => []);
+    for (let i = 0; i < 205; i++) {
+      const angle = seed(i + 93) * TWO_PI;
+      const color = i % 5 === 0 ? 0 : i % 3 ? 1 : 2;
+      dustTrails[2 * color + Math.floor(seed(i) * 2)].push({
+        i,
+        vx: 620 * C(angle),
+        vy: 274 * S(angle),
+        lag: 0.023 + 0.08 * seed(i + 32)
       });
+    }
+    const starField = Array.from({ length: 420 }, (_, i) => {
+      const angle = TWO_PI * seed(i + 601);
+      const radius = 14 + 92 * seed(i + 405);
+      return { x: radius * C(angle), y: radius * S(angle), depth: seed(i + 527), band: i % BANDS };
     });
+    const mirrorColors = Array.from({ length: BANDS }, (_, i) => `hsl(${169 + (166 * i) / 47} 100% 65%)`);
+
+    // -------------------------------------------------------------------------
+    // 1. BARRE WINAMP POTENZIATE (48 bande log, segmenti LED, peak hold, riflesso)
+    // -------------------------------------------------------------------------
+    function drawBars(c, a) {
+      const barStep = VW / BANDS;
+      const gap = 2.4;
+      const baseY = 205;
+      const maxH = 178;
+
+      // Griglia dB tattica discreta
+      for (let g = 0; g <= 4; g++) {
+        const gy = baseY - (maxH * g) / 4;
+        pLine(c, 0, gy, VW, gy, 'rgba(245, 196, 0, 0.06)', 1);
+      }
+
+      const barGrad = pGradient(c, baseY - maxH, maxH, ['#C0281C', '#ff6600', '#F5C400', 'rgba(245,196,0,0.45)']);
+      const reflGrad = pGradient(c, baseY + 2, 24, ['rgba(245, 196, 0, 0.25)', 'rgba(245, 196, 0, 0)']);
+
+      for (let i = 0; i < BANDS; i++) {
+        const x = i * barStep + gap / 2;
+        const bw = barStep - gap;
+        const v = a[i];
+        const segs = Math.round(v * 26);
+        const h = (segs / 26) * maxH;
+
+        // Barre segmentate con glow tattico
+        if (h > 0) {
+          c.fillStyle = barGrad;
+          c.fillRect(x, baseY - h, bw, h);
+          // Riflesso sul pavimento
+          c.fillStyle = reflGrad;
+          c.fillRect(x, baseY + 2, bw, Math.min(24, h * 0.2));
+        }
+
+        // Peak hold reale con caduta morbida
+        if (peaks[i] > 0.01) {
+          const py = baseY - Math.round(peaks[i] * 26) * (maxH / 26) - 3;
+          c.fillStyle = peaks[i] > 0.8 ? '#fff7d6' : '#f5c400';
+          c.fillRect(x, Math.max(8, py), bw, 2.5);
+        }
+      }
+
+      // Intagli segmenti orizzontali
+      c.fillStyle = 'rgba(4, 8, 16, 0.65)';
+      for (let s = 1; s < 26; s++) {
+        const sy = baseY - s * (maxH / 26);
+        c.fillRect(0, sy, VW, 1.5);
+      }
+
+      // Linea base e scala frequenze
+      pLine(c, 0, baseY + 1, VW, baseY + 1, 'rgba(245, 196, 0, 0.3)', 1);
+      pScaleLabels(c, 240, 'rgba(232, 224, 204, 0.55)');
+    }
+
+    // -------------------------------------------------------------------------
+    // 2. OSCILLOSCOPIO POTENZIATO (Time-domain reale + multi-traccia fosforo)
+    // -------------------------------------------------------------------------
+    function drawWave(c, a) {
+      // Griglia CRT tattica
+      for (let x = 0; x <= VW; x += 25) pLine(c, x, 0, x, VH, 'rgba(0, 229, 255, 0.05)', 1);
+      for (let y = 0; y <= VH; y += 25) pLine(c, 0, y, VW, y, 'rgba(0, 229, 255, 0.05)', 1);
+      for (let x = 0; x <= VW; x += 10) pLine(c, x, 121, x, 129, 'rgba(245, 196, 0, 0.25)', 1);
+      for (let y = 5; y <= VH; y += 10) pLine(c, 296, y, 304, y, 'rgba(245, 196, 0, 0.25)', 1);
+
+      // Genera percorso da forma d'onda reale o sintesi armonica di fallback
+      let currentPts;
+      if (isAudioCtxInitialized && !useFallbackSim && isPlaying) {
+        analyser.getByteTimeDomainData(timeData);
+        // Trigger su zero-crossing ascendente per stabilizzare l'onda
+        let trigger = 0;
+        const limit = Math.floor(timeData.length / 2);
+        for (let i = 1; i < limit; i++) {
+          if (timeData[i - 1] < 128 && timeData[i] >= 128) {
+            trigger = i;
+            break;
+          }
+        }
+        const span = Math.min(256, timeData.length - trigger);
+        currentPts = new Float32Array(151);
+        for (let k = 0; k <= 150; k++) {
+          const idx = trigger + Math.floor((k / 150) * (span - 1));
+          const norm = (timeData[idx] - 128) / 128;
+          currentPts[k] = 125 - norm * 102 * (0.65 + (vizStyle.gain / 100) * 0.55);
+        }
+      } else {
+        // Sintesi armonica multi-banda stile PhoneBox scope
+        const levels = [];
+        for (let i = 0; i < BANDS; i += 4) {
+          levels.push((a[i] + a[i + 1] + a[i + 2] + a[i + 3]) / (4 + i * 0.48));
+        }
+        currentPts = new Float32Array(151);
+        for (let k = 0; k <= 150; k++) {
+          const phase = (k * TWO_PI) / 150;
+          let y = 0;
+          for (let h = 0; h < 12; h++) y += levels[h] * S(phase * (h + 2) + h * h * 0.7 + tPhase * 0.6);
+          currentPts[k] = 125 - 102 * Math.tanh(y * 1.7);
+        }
+      }
+
+      waveHistory.unshift(currentPts);
+      if (waveHistory.length > 6) waveHistory.pop();
+
+      for (let j = waveHistory.length - 1; j >= 0; j--) {
+        const pts = waveHistory[j];
+        c.beginPath();
+        for (let k = 0; k < pts.length; k++) {
+          const x = (k / (pts.length - 1)) * VW;
+          if (k === 0) c.moveTo(x, pts[k]);
+          else c.lineTo(x, pts[k]);
+        }
+        if (j === 0) {
+          c.strokeStyle = 'rgba(245, 196, 0, 0.2)';
+          c.lineWidth = 9;
+          c.stroke();
+          c.strokeStyle = '#ffe566';
+          c.lineWidth = 2.4;
+          c.stroke();
+        } else {
+          c.strokeStyle = `rgba(0, 229, 255, ${0.28 / j})`;
+          c.lineWidth = 1.6;
+          c.stroke();
+        }
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. NEBULOSA ORBITALE POTENZIATA (Fusione Nebula + PhoneBox Orbit + Cover)
+    // -------------------------------------------------------------------------
+    function orbitBackground(c) {
+      c.translate(300, 125);
+      pGlow(c, 0, 0, 165, 'rgba(20, 68, 88, 0.7)');
+      pGlow(c, -63, 0, 108, 'rgba(245, 196, 0, 0.08)');
+      pGlow(c, 65, 0, 112, 'rgba(192, 40, 28, 0.14)');
+    }
+    function drawNebulaOrbit(c, a) {
+      c.translate(300, 125);
+      const r = 48 + 11 * bass;
+
+      // Ali di spettro laterali
+      for (let k = -1; k <= 1; k += 2) {
+        for (let i = 0; i < 42; i++) {
+          const x = k * (102 + i * 4.5);
+          const y = a[i] * 22 * (1 - i / 42);
+          pLine(c, x, -y, x, y, 'rgba(245, 196, 0, 0.42)', 2);
+        }
+      }
+
+      for (const d of [r + 18, 95, 113]) pRing(c, 0, 0, d, 'rgba(121, 234, 255, 0.22)');
+
+      // 144 raggi radiali con punta luminosa
+      for (let i = 0; i < 144; i++) {
+        const h = (i * TWO_PI) / 144;
+        const cx = C(h);
+        const sy = S(h);
+        const v = a[Math.round(47 * Math.abs(h / Math.PI - 1))];
+        const u = r + 5 + v * (45 + 9 * bass);
+        const col = `hsl(${204 + 42 * cx + 14 * S(tPhase * 2 + h * 3)} 94% 64%)`;
+        pLine(c, cx * (r + 4), sy * (r + 4), cx * u, sy * u, col, 2.2);
+        pLine(c, cx * (u + 3), sy * (u + 3), cx * (u + 5.2), sy * (u + 5.2), '#fff8d9', 1.6);
+        if (i % 3 === 0) pLine(c, cx * 109, sy * 109, cx * 112, sy * 112, 'rgba(245, 196, 0, 0.35)', 1);
+      }
+
+      // Centro: copertina traccia o nucleo armonico
+      pDot(c, 0, 0, r, '#020817');
+      if (currentCoverImageObj) {
+        c.save();
+        c.beginPath();
+        c.arc(0, 0, r - 2, 0, TWO_PI);
+        c.clip();
+        c.drawImage(currentCoverImageObj, -r + 2, -r + 2, (r - 2) * 2, (r - 2) * 2);
+        c.fillStyle = 'rgba(2, 8, 23, 0.35)';
+        c.fillRect(-r, -r, r * 2, r * 2);
+        c.restore();
+      }
+      pRing(c, 0, 0, r, '#F5C400', 1.8);
+      pRing(c, 0, 0, r - 5, 'rgba(59, 228, 227, 0.45)', 1);
+
+      // Onde armoniche interne
+      for (let j = 0; j < 5; j++) {
+        c.beginPath();
+        for (let i = 0; i <= 90; i++) {
+          const h = (i * TWO_PI) / 90;
+          const u = 22 + j * 2.5 + level * (5 * S(3 * h + tPhase * 2 + j * 0.35) + 4 * S(5 * h - tPhase * 3));
+          c.lineTo(u * C(h), u * S(h));
+        }
+        c.strokeStyle = `hsla(${170 + j * 14} 99% 66% / .68)`;
+        c.lineWidth = 1.1;
+        c.stroke();
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. IPERSPAZIO POTENZIATO (PhoneBox Starfield 420 stelle + HUD Super Terra)
+    // -------------------------------------------------------------------------
+    function starfieldBackground(c) {
+      pGlow(c, 180, 142, 204, 'rgba(10, 26, 68, 0.65)');
+      pGlow(c, 410, 99, 196, 'rgba(42, 12, 67, 0.6)');
+      for (let i = 0; i < 240; i++) {
+        pRect(c, VW * seed(i + 109), VH * seed(i + 837), 1.1, 1.1, 'rgba(194, 218, 255, 0.45)');
+      }
+    }
+    function drawWarpStarfield(c, a) {
+      c.save();
+      c.translate(300 + 28 * S(0.51 * tPhase), 125 + 12 * C(0.74 * tPhase));
+      c.rotate(0.11 * tPhase);
+      c.globalCompositeOperation = 'lighter';
+      pGlow(c, 0, 0, 52 + 40 * bass, '#173477');
+      const cols = ['#499fff', '#d289ff', '#97efff', '#ffdf8e'];
+      c.globalAlpha = 0.35 + 0.65 * level;
+      for (let group = 0; group < cols.length; group++) {
+        c.beginPath();
+        for (let i = group; i < starField.length; i += cols.length) {
+          const st = starField[i];
+          const z = 1.08 - ((st.depth + tPhase * 0.38) % 1);
+          const len = 0.018 + 0.18 * a[st.band] + 0.05 * bass;
+          c.moveTo(st.x / (z + len), st.y / (z + len));
+          c.lineTo(st.x / z, st.y / z);
+        }
+        c.lineWidth = 0.9 + group * 0.24;
+        c.strokeStyle = cols[group];
+        c.stroke();
+      }
+      c.restore();
+
+      // Mirino FTL tattico
+      c.strokeStyle = 'rgba(245, 196, 0, 0.22)';
+      c.lineWidth = 1;
+      pRing(c, 300, 125, 38 + mid * 24, 'rgba(245, 196, 0, 0.25)', 1);
+      c.beginPath();
+      c.arc(300, 125, 92 + bass * 22, 0, TWO_PI);
+      c.setLineDash([5, 13]);
+      c.strokeStyle = 'rgba(245, 196, 0, 0.18)';
+      c.stroke();
+      c.setLineDash([]);
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. CAMPO DI BATTAGLIA 3D POTENZIATO (Terreno alimentato da storico spettro)
+    // -------------------------------------------------------------------------
+    function drawTerrain(c, a, dt) {
+      const tRows = 22;
+      const tCols = 32;
+      const gridW = VW * 1.45;
+      const gridH = VH * 1.15;
+      const originX = VW / 2;
+      const originY = VH * 0.72;
+      const cellW = gridW / tCols;
+      const cellH = gridH / tRows;
+      const tilt = 0.45;
+
+      terrainOffset += dt * (2.6 + bass * 4.5) * (vizStyle.speed / 100);
+      const frac = terrainOffset % 1;
+
+      const pts = [];
+      for (let r = 0; r <= tRows; r++) {
+        pts[r] = [];
+        const virtualR = r - frac;
+        const rowRatio = Math.max(0, virtualR / tRows);
+        const zScale = 0.18 + rowRatio * 0.82;
+        const histIdx = Math.min(rows.length - 1, Math.floor((1 - rowRatio) * 24));
+        const histRow = rows[histIdx];
+        const globalR = Math.floor(terrainOffset) + r;
+
+        for (let col = 0; col <= tCols; col++) {
+          const sym = Math.abs(col - tCols / 2) / (tCols / 2);
+          const bandIdx = Math.min(BANDS - 1, Math.floor(sym * (BANDS - 1)));
+          const audioVal = Math.pow(histRow[bandIdx] || 0, 1.15);
+
+          const ridge = Math.pow(Math.abs(S(globalR * 0.35 + col * 0.25)), 2.2);
+          const valleyMask = 0.35 + sym * 0.95; // Canyon centrale tattico
+          const elevation = (audioVal * 78 + ridge * 32 * valleyMask + bass * 18 * sym) * zScale;
+
+          const worldX = (col - tCols / 2) * cellW * zScale;
+          const worldY = (virtualR - tRows / 2) * cellH * tilt;
+          pts[r][col] = { x: originX + worldX, y: originY + worldY - elevation, elev: elevation, zScale, rowRatio };
+        }
+      }
+
+      // Linee orizzontali
+      for (let r = 0; r <= tRows; r++) {
+        c.beginPath();
+        let sumElev = 0;
+        for (let col = 0; col <= tCols; col++) {
+          const p = pts[r][col];
+          sumElev += p.elev;
+          if (col === 0) c.moveTo(p.x, p.y);
+          else c.lineTo(p.x, p.y);
+        }
+        const avg = sumElev / (tCols + 1);
+        const fade = Math.max(0, Math.min(1, (r / tRows) * 1.45 - 0.08));
+        if (avg > 44) {
+          c.strokeStyle = `rgba(255, 65, 25, ${fade * 0.95})`;
+          c.lineWidth = 1.6;
+        } else if (avg > 24) {
+          c.strokeStyle = `rgba(245, 196, 0, ${fade * 0.9})`;
+          c.lineWidth = 1.3;
+        } else if (avg > 10) {
+          c.strokeStyle = `rgba(57, 255, 20, ${fade * 0.8})`;
+          c.lineWidth = 1.1;
+        } else {
+          c.strokeStyle = `rgba(0, 229, 255, ${fade * 0.48})`;
+          c.lineWidth = 0.9;
+        }
+        c.stroke();
+      }
+
+      // Vettori longitudinali
+      for (let col = 0; col <= tCols; col++) {
+        c.beginPath();
+        for (let r = 0; r <= tRows; r++) {
+          const p = pts[r][col];
+          if (r === 0) c.moveTo(p.x, p.y);
+          else c.lineTo(p.x, p.y);
+        }
+        const alpha = 0.1 + (Math.abs(col - tCols / 2) / (tCols / 2)) * 0.28;
+        c.strokeStyle = `rgba(57, 255, 20, ${alpha * 0.65})`;
+        c.lineWidth = 0.8;
+        c.stroke();
+      }
+
+      // Beacon sulle vette
+      for (let r = 0; r <= tRows; r++) {
+        for (let col = 0; col <= tCols; col++) {
+          const p = pts[r][col];
+          if (p.elev > 56 * p.zScale && p.rowRatio > 0.18) {
+            const s = Math.max(1.2, 2.4 * p.zScale);
+            c.fillStyle = `rgba(255, 255, 255, ${Math.min(1, p.elev / (85 * p.zScale)) * 0.85})`;
+            c.fillRect(p.x - s / 2, p.y - s / 2, s, s);
+          }
+        }
+      }
+
+      // Orizzonte
+      const horizonY = originY - (tRows / 2) * cellH * tilt;
+      c.save();
+      c.setLineDash([4, 8]);
+      pLine(c, 0, horizonY, VW, horizonY, 'rgba(245, 196, 0, 0.35)', 1);
+      c.restore();
+    }
+
+    // -------------------------------------------------------------------------
+    // 6-21. MODALITÀ DA PHONEBOX SPECTRUM (adattate per 48 bande log real-time)
+    // -------------------------------------------------------------------------
+    function flowBackground(c) {
+      pGlow(c, 175, 133, 213, '#0e2145');
+      pGlow(c, 430, 126, 170, '#320927');
+    }
+    const flowRibbon = new Float32Array(24);
+    function drawFlow(c, a) {
+      const grad = c.createLinearGradient(0, 0, VW, 0);
+      ['#2075ff', '#17ffe2', '#b3a9ff', '#ff4398', '#ffae57'].forEach((col, i) => grad.addColorStop(i / 4, col));
+      let low = 0, md = 0, hi = 0;
+      for (let i = 0; i < 24; i++) {
+        const k = i * 2;
+        const first = a[k];
+        const second = a[k + 1];
+        const v = 0.75 * Math.max(first, second) + 0.25 * Math.min(first, second);
+        flowRibbon[i] = v;
+        if (i < 6) low += v / 6;
+        else if (i < 16) md += v / 10;
+        else hi += v / 8;
+      }
+      const strength = Math.sqrt(level * Math.max(low, md, hi));
+      for (let i = 0; i < flowRibbon.length; i++) {
+        const v = 0.9 * flowRibbon[i] + 0.1 * strength;
+        flowRibbon[i] = v * (1 + 0.15 * (1 - Math.pow(v, 6)));
+      }
+      c.strokeStyle = grad;
+      c.globalCompositeOperation = 'lighter';
+      for (let j = 0; j < 13; j++) {
+        const d = (j - 6) / 6;
+        const center = 125 + d * (2 + strength * 7);
+        c.beginPath();
+        c.moveTo(0, center);
+        let y = center;
+        for (let i = 0; i < 24; i++) {
+          const x = (i + 1) / 25;
+          const v = flowRibbon[i];
+          const next = center + v * (85 * S(9.5 * x - 1.6 + low * 2.6 + d * 1.12) + 24 * C(15 * x - md * 3 + hi - d * 1.3) + 5 * d);
+          c.quadraticCurveTo(24 * i, y, 24 * i + 12, (next + y) / 2);
+          y = next;
+        }
+        c.quadraticCurveTo(576, y, 600, center);
+        c.globalAlpha = (0.045 + 0.63 * strength) * (1 - 0.51 * Math.abs(d));
+        c.lineWidth = 1.45;
+        c.stroke();
+        if (j === 6 || j === 1 || j === 11) {
+          if (j === 6) {
+            c.globalAlpha = 0.13 * strength;
+            c.lineWidth = 12;
+            c.stroke();
+          }
+          c.globalAlpha = 0.18 + 0.74 * Math.sqrt(strength);
+          c.lineWidth = 1.8;
+          c.stroke();
+        }
+      }
+      c.globalAlpha = 1;
+      c.globalCompositeOperation = 'source-over';
+    }
+
+    function drawTunnel(c, a) {
+      const cx = 300 + 61 * S(0.93 * tPhase);
+      const cy = 125 + 24 * C(1.45 * tPhase);
+      pGlow(c, cx, cy, 229, '#330969');
+      pGlow(c, cx, cy, 64, '#3053c9');
+      function project(p, z) {
+        const r = (300 + 50 * bass) / (0.59 + z * 0.59);
+        const f = z / (z + 3);
+        const h = 0.24 * S(z * 0.33 - tPhase * 0.93) + tPhase * 0.12;
+        const cs = C(h) * r;
+        const sn = S(h) * r;
+        const ox = 300 + (cx - 300) * f;
+        const oy = 125 + (cy - 125) * f;
+        for (let i = 0; i < 10; i++) {
+          const [x, y] = tunnelCorners[i];
+          p[2 * i] = ox + 1.45 * (cs * x - sn * y);
+          p[2 * i + 1] = oy + sn * x + cs * y;
+        }
+      }
+      project(tunnelHoops[1], 60);
+      for (let j = 19; j >= 1; j--) {
+        const p = tunnelHoops[1 - (j % 2)];
+        const before = tunnelHoops[j % 2];
+        const z = j - ((tPhase * 2.6) % 1);
+        project(p, z);
+        const hue = 261 + 53 * S(z * 0.65 + tPhase * 1.7);
+        c.globalAlpha = Math.min(1, (20 - z) / 7) * (0.42 + 0.58 * level);
+        c.beginPath();
+        for (let i = 0; i < 20; i += 2) {
+          c.moveTo(before[i], before[i + 1]);
+          c.lineTo(p[i], p[i + 1]);
+        }
+        c.strokeStyle = '#9373ff78';
+        c.lineWidth = 1;
+        c.stroke();
+        c.beginPath();
+        for (let i = 0; i < 20; i += 2) c.lineTo(p[i], p[i + 1]);
+        c.closePath();
+        if (j < 10) {
+          c.strokeStyle = `hsl(${hue} 100% 61% / .14)`;
+          c.lineWidth = 10;
+          c.stroke();
+        }
+        c.strokeStyle = `hsl(${hue} 100% 61% / .47)`;
+        c.lineWidth = 4;
+        c.stroke();
+        c.strokeStyle = `hsl(${hue} 96% 76%)`;
+        c.lineWidth = 1 + 1.4 * a[j];
+        c.stroke();
+        c.beginPath();
+        for (let i = 0; i < 20; i += 2) {
+          const k = (i + 2) % 20;
+          const q = 0.06 + 0.78 * a[((i / 2) * 5 + j) % BANDS];
+          c.moveTo(p[i], p[i + 1]);
+          c.lineTo(p[i] + (p[k] - p[i]) * q, p[i + 1] + (p[k + 1] - p[i + 1]) * q);
+        }
+        c.strokeStyle = '#faf3ff';
+        c.lineWidth = 1.8;
+        c.stroke();
+      }
+      c.globalAlpha = 1;
+      pGlow(c, cx, cy, 28, '#a390ec');
+    }
+
+    function buildEqLayer(layer, a) {
+      layer.bands = a;
+      const c = layer.getContext('2d');
+      c.clearRect(0, 0, layer.width, layer.height);
+      const right = 25 * 0.87;
+      const down = 3.6 * 0.87;
+      const left = 22 * 0.87;
+      const front = 12.5 * 0.87;
+      for (let i = 0; i < 16; i++) {
+        const x = 20 + 25 * i;
+        const y = 88 + 3.6 * i;
+        const hue = 332 + 3.7 * i;
+        const h = 2 + 85 * Math.max(a[3 * i], a[3 * i + 1], a[3 * i + 2]);
+        const top = y - h;
+        const l = x - left;
+        const q = x + right;
+        const r = l + right;
+        const bottom = y + front + down;
+        c.beginPath();
+        c.moveTo(l, top + front);
+        c.lineTo(r, bottom - h);
+        c.lineTo(r, bottom);
+        c.lineTo(l, y + front);
+        c.fillStyle = `hsl(${hue} 96% ${21 + 0.26 * h}%)`;
+        c.fill();
+        c.beginPath();
+        c.moveTo(q, top + down);
+        c.lineTo(r, bottom - h);
+        c.lineTo(r, bottom);
+        c.lineTo(q, y + down);
+        c.fillStyle = `hsl(${hue} 96% ${10 + 0.18 * h}%)`;
+        c.fill();
+        c.beginPath();
+        c.moveTo(x, top);
+        c.lineTo(q, top + down);
+        c.lineTo(r, bottom - h);
+        c.lineTo(l, top + front);
+        c.fillStyle = `hsl(${hue} 96% ${39 + 0.47 * h}%)`;
+        c.fill();
+        c.beginPath();
+        c.moveTo(l, top + front);
+        c.lineTo(r, bottom - h);
+        c.strokeStyle = '#ffddb17a';
+        c.stroke();
+      }
+    }
+    function equalizerBackground(c) {
+      pGlow(c, 310, 144, 237, '#390f26');
+      for (let i = -1; i <= 17; i++) {
+        const x = 300 + (i - 8) * 25;
+        const y = 159 + (i - 8) * 3.6;
+        pLine(c, x + 88, y - 50, x - 88, y + 50, '#ff828533');
+      }
+      for (let j = -1; j <= 7; j++) {
+        const x = 300 - (j - 3) * 22;
+        const y = 159 + (j - 3) * 12.5;
+        pLine(c, x - 225, y - 32.4, x + 225, y + 32.4, '#fe867733');
+      }
+    }
+    function drawEqualizer(c) {
+      c.save();
+      c.imageSmoothingEnabled = false;
+      if (!eqLayers.length) {
+        for (let i = 0; i < 9; i++) {
+          const layer = document.createElement('canvas');
+          layer.width = 418;
+          layer.height = 158;
+          eqLayers.push(layer);
+        }
+      }
+      const offset = rows.indexOf(eqLayers[0].bands);
+      if (offset > 0 && offset < eqLayers.length) eqLayers.unshift(...eqLayers.splice(-offset));
+      for (let i = 0; i < eqLayers.length; i++) {
+        if (eqLayers[i].bands !== rows[i]) buildEqLayer(eqLayers[i], rows[i]);
+      }
+      for (let j = 0; j < 6; j++) {
+        const layer = eqLayers[Math.round((5 - j) * 1.6)];
+        c.drawImage(layer, 80 - (j - 3) * 22, Math.round(42.2 + (j - 3) * 12.5));
+      }
+      c.restore();
+    }
+
+    function drawDust(c) {
+      c.save();
+      c.translate(300, 125);
+      if (!starsCanvas) {
+        starsCanvas = document.createElement('canvas');
+        starsCanvas.width = VW;
+        starsCanvas.height = VH;
+        const sc = starsCanvas.getContext('2d');
+        sc.save();
+        sc.translate(300, 125);
+        sc.scale(1, 0.48);
+        sc.globalCompositeOperation = 'lighter';
+        pGlow(sc, 0, 0, 238, '#2d1323');
+        pGlow(sc, 0, 0, 109, '#633010');
+        sc.restore();
+        for (let i = 0; i < 240; i++) {
+          sc.fillStyle = i % 2 ? '#a793da73' : '#ffcb7c6e';
+          sc.fillRect(seed(i) * VW, seed(i + 378) * VH, 1.4, 1.4);
+        }
+      }
+      c.imageSmoothingEnabled = false;
+      c.drawImage(starsCanvas, -300, -125);
+      c.globalCompositeOperation = 'lighter';
+      for (const burst of bursts) {
+        const age = burstTime - burst.birth;
+        if (!burst.speed) {
+          burst.speed = Float32Array.from({ length: 205 }, (_, i) => (0.17 + 0.93 * seed(i + 131 + burst.birth)) * burst.force);
+        }
+        const reach = (1 - E(-1.9 * age)) / 1.9;
+        const gravity = 32 * age * age;
+        c.globalAlpha = Math.max(0, 1 - Math.pow(age / 1.65, 1.35));
+        c.fillStyle = '#ffdfab';
+        for (let group = 0; group < dustTrails.length; group++) {
+          c.beginPath();
+          for (const { i, vx, vy, lag } of dustTrails[group]) {
+            const speed = burst.speed[i];
+            const u = Math.max(0, age - lag);
+            const back = ((1 - E(-1.9 * u)) * speed) / 1.9;
+            const x = vx * speed * reach;
+            const y = vy * speed * reach + gravity;
+            c.moveTo(x, y);
+            c.lineTo(vx * back, vy * back + 32 * u * u);
+            c.fillRect(x - 1.1, y - 1.1, 2.2, 2.2);
+          }
+          c.strokeStyle = dustColors[group >> 1];
+          c.lineWidth = group % 2 ? 1.5 : 0.85;
+          c.stroke();
+        }
+      }
+      c.globalAlpha = 0.25 + 0.75 * level;
+      pGlow(c, 0, 0, 22 + 40 * bass, '#ff8e32');
+      c.scale(1, 0.1);
+      pGlow(c, 0, 0, 89 + 92 * bass, '#ffb765');
+      pGlow(c, 0, 0, 40, '#fff');
+      c.restore();
+    }
+
+    function drawLedsOn(c, a) {
+      for (let i = 0; i < BANDS; i++) {
+        const x = 12 + i * 12;
+        const count = a[i] * 24;
+        for (let j = 0; j < 24; j++) {
+          const color = j > 21 ? '#ff4e30' : j > 17 ? '#ffd642' : j > 12 ? '#94ef39' : '#2ee582';
+          pRect(c, x, 211 - 8.3 * j, 9.3, 5.8, j < count ? color : '#0c1b17');
+        }
+      }
+    }
+    function buildLitGrid(w, h) {
+      if (w < 240 || h < 100) return null;
+      const off = document.createElement('canvas');
+      off.width = w;
+      off.height = h;
+      const oc = off.getContext('2d');
+      oc.setTransform(w / VW, 0, 0, h / VH, 0, 0);
+      drawLedsOn(oc, ALL_ONES);
+      return off;
+    }
+    function ledsBackground(c) {
+      drawLedsOn(c, EMPTY_BANDS);
+      pScaleLabels(c);
+    }
+    function drawLeds(c, a) {
+      if (litGrid) {
+        const sx = canvasW / VW;
+        const sy = canvasH / VH;
+        c.save();
+        c.setTransform(1, 0, 0, 1, 0, 0);
+        const bottom = Math.round(218.05 * sy);
+        for (let i = 0; i < BANDS; i++) {
+          if (!a[i]) continue;
+          const x = Math.round((10.65 + i * 12) * sx);
+          const bw = Math.round((22.65 + i * 12) * sx) - x;
+          const y = Math.round((218.05 - 8.3 * Math.ceil(a[i] * 24)) * sy);
+          const bh = bottom - y;
+          if (bw > 0 && bh > 0) c.drawImage(litGrid, x, y, bw, bh, x, y, bw, bh);
+        }
+        c.restore();
+      } else {
+        drawLedsOn(c, a);
+        pScaleLabels(c);
+      }
+      for (let i = 0; i < BANDS; i++) {
+        if (peaks[i] > 0.01) pRect(c, 12 + i * 12, 211 - Math.round(peaks[i] * 23) * 8.3, 9.3, 3, '#e0fffb');
+      }
+    }
+
+    function metersBackground(c) {
+      for (let i = 0; i < 2; i++) {
+        const x = 151 + 298 * i;
+        const warm = '#ffd581';
+        const hot = '#ff5634';
+        c.save();
+        pRoundedRect(c, x - 140, 12, 280, 226, 16);
+        c.clip();
+        pRect(c, x - 140, 12, 280, 226, '#0a0806');
+        pGlow(c, x, 109, 179, '#402a17');
+        for (let j = 0; j <= 40; j++) {
+          const angle = (j / 40 - 0.5) * 1.58;
+          const xx = S(angle);
+          const yy = -C(angle);
+          const r = j % 4 === 0 ? 124 : 133;
+          const color = j >= 32 ? hot : warm;
+          pLine(c, x + r * xx, 187 + r * yy, x + 141 * xx, 187 + 141 * yy, color, j % 4 ? 1.3 : 2.2);
+          if (j % 8 === 0) pLabel(c, String(j * 2.5), x + 157 * xx, 191 + 157 * yy, color, 13);
+        }
+        pLabel(c, i ? 'ALTI' : 'BASSI', x, 225, warm, 15);
+        c.restore();
+      }
+    }
+    function drawMeters(c, a) {
+      for (let i = 0; i < 2; i++) {
+        const x = 151 + 298 * i;
+        let power = 0;
+        for (let j = i * 24; j < i * 24 + 24; j++) power += a[j] * a[j];
+        const v = Math.min(1, Math.sqrt(power / 24));
+        c.save();
+        pRoundedRect(c, x - 140, 12, 280, 226, 16);
+        c.clip();
+        const angle = (v - 0.5) * 1.58;
+        pLine(c, x, 187, x + 138 * S(angle), 187 - 138 * C(angle), '#ff5634', 2.8);
+        pDot(c, x, 187, 10, '#181211');
+        pRing(c, x, 187, 10, '#805122', 2);
+        pDot(c, x, 187, 3.4, '#ffb860');
+        c.restore();
+      }
+    }
+
+    function drawMirror(c, a) {
+      for (let i = 0; i < BANDS; i++) {
+        const x = 17 + i * 12;
+        const h = 1 + a[i] * 106;
+        const color = mirrorColors[i];
+        c.shadowBlur = level > 0.02 ? 8 : 0;
+        c.shadowColor = color;
+        pRect(c, x - 2.7, 125 - h, 5.4, h * 2, color);
+        c.shadowBlur = 0;
+        if (peaks[i] > 0.01) {
+          for (const side of [-1, 1]) pRect(c, x - 2.6, 125 + side * (4 + peaks[i] * 106), 5.2, 1.7, '#edffff');
+        }
+      }
+    }
+
+    function drawCascade(c) {
+      for (let j = 13; j >= 0; j--) {
+        const a = rows[j * 2];
+        const y = 226 - j * 9;
+        const w = 550 - j * 9;
+        c.beginPath();
+        for (let i = 0; i < BANDS; i++) c.lineTo(300 + w * (i / 47 - 0.5), y - 92 * a[i]);
+        c.strokeStyle = `hsl(${171 + j * 7.8} 100% 57%)`;
+        c.lineWidth = 1.7;
+        c.stroke();
+        c.lineTo(300 + w / 2, VH);
+        c.lineTo(300 - w / 2, VH);
+        c.fillStyle = '#03060a';
+        c.fill();
+      }
+    }
+
+    function drawWaterfall(c) {
+      pRect(c, 0, 0, VW, VH, '#050611');
+      const offset = rows.indexOf(lastWaterfallLine);
+      const changed = offset < 0 || rows[0] === EMPTY_BANDS ? rows.length : offset;
+      if (changed > 0) {
+        const bytes = waterfallImage.data;
+        const count = Math.min(changed, 60);
+        if (count < 60) bytes.copyWithin(count * BANDS * 4, 0);
+        for (let j = 0; j < count; j++) {
+          for (let i = 0; i < BANDS; i++) {
+            const idx = Math.min(7, Math.floor(Math.pow(rows[j][i], 0.8) * 8));
+            bytes.set(HEATMAP_COLORS[idx], (BANDS * j + i) * 4);
+          }
+        }
+        waterfallCtx.putImageData(waterfallImage, 0, 0);
+        lastWaterfallLine = rows[0];
+      }
+      c.save();
+      c.imageSmoothingEnabled = false;
+      c.drawImage(waterfallStrip, 12, 6, 576, 210);
+      c.restore();
+      pScaleLabels(c);
+    }
+
+    function drawMatrix(c) {
+      if (!matrixGrid) {
+        matrixGrid = document.createElement('canvas');
+        matrixGrid.width = VW;
+        matrixGrid.height = VH;
+        const mc = matrixGrid.getContext('2d');
+        mc.fillStyle = '#0c0603';
+        mc.fillRect(0, 0, VW, VH);
+        mc.fillStyle = '#2a160b';
+        mc.beginPath();
+        for (let i = 0; i < BANDS; i++) {
+          for (let y = 0; y < 19; y++) {
+            const x = 18 + i * 12;
+            mc.moveTo(x + 3.6, 233 - y * 12);
+            mc.arc(x, 233 - y * 12, 3.6, 0, TWO_PI);
+          }
+        }
+        mc.fill();
+      }
+      c.save();
+      c.imageSmoothingEnabled = false;
+      c.drawImage(matrixGrid, 0, 0);
+      c.restore();
+      for (let j = 12; j >= 0; j--) {
+        const a = rows[j];
+        if (a === EMPTY_BANDS) continue;
+        c.globalAlpha = (13 - j) / 13;
+        let path = matrixPaths.get(a);
+        if (!path) {
+          path = new Path2D();
+          for (let i = 0; i < BANDS; i++) {
+            if (!a[i]) continue;
+            const x = 18 + i * 12;
+            const y = 233 - Math.round(a[i] * 18) * 12;
+            path.moveTo(x + 4.6, y);
+            path.arc(x, y, 4.6, 0, TWO_PI);
+          }
+          matrixPaths.set(a, path);
+        }
+        c.fillStyle = j ? '#ff6921' : '#ffe095';
+        c.fill(path);
+      }
+      c.globalAlpha = 1;
+      for (let i = 0; i < BANDS; i++) {
+        if (rows[0][i] > 0.01) {
+          const x = 18 + i * 12;
+          const y = 233 - Math.round(rows[0][i] * 18) * 12;
+          pDot(c, x, y, 9, '#ff941b38');
+          pDot(c, x, y, 2.8, '#fffacf');
+        }
+      }
+    }
+
+    function coverBackground(c) {
+      const p = COVER_PALETTES[albumVariant];
+      pRect(c, 0, 0, VW, VH, pGradient(c, 0, VH, [p[0], '#05060b']));
+      c.save();
+      pRoundedRect(c, 21, 21, 208, 208, 11);
+      c.clip();
+      if (currentCoverImageObj) {
+        c.drawImage(currentCoverImageObj, 21, 21, 208, 208);
+      } else {
+        pRect(c, 20, 20, 210, 210, pGradient(c, 21, 194, [p[0], p[1], p[2], p[3]]));
+        for (let i = 0; i < 42; i++) {
+          pDot(c, 22 + ((i * 53) % 205), 24 + ((i * i * 31) % 90), (i % 3) * 0.45 + 0.35, '#ffffff99');
+        }
+        const sun = albumVariant === 1 ? 82 : albumVariant === 2 ? 163 : 129;
+        pDot(c, sun, 108, 44, p[3]);
+        if (albumVariant === 1) pDot(c, sun + 16, 96, 41, p[1]);
+        if (albumVariant === 2) {
+          for (let i = 0; i < 7; i++) pRect(c, 110, 108 + 6 * i, 106, 1 + i * 0.45, p[1]);
+        }
+        for (let j = 0; j < 4; j++) {
+          c.beginPath();
+          c.moveTo(18, 235);
+          for (let x = 18; x < 235; x++) {
+            c.lineTo(x, 142 + 21 * j + 15 * S(x * 0.031 + albumVariant + j * 2) + 6 * S(x * 0.074 + 3 * j) + 3 * C(x * 0.15 + j));
+          }
+          c.lineTo(235, 235);
+          c.fillStyle = [p[1], p[0] + 'ad', p[0], '#090812'][j];
+          c.fill();
+        }
+      }
+      c.restore();
+      c.save();
+      pRoundedRect(c, 21, 21, 208, 208, 11);
+      c.strokeStyle = 'rgba(245, 196, 0, 0.35)';
+      c.lineWidth = 1.5;
+      c.stroke();
+      c.restore();
+
+      for (let i = 0; i < 4; i++) pRect(c, 257 + i * 24, 38, 18, 8, p[i]);
+      const labelTxt = soundtracks[currentIndex] ? soundtracks[currentIndex].displayName.slice(0, 22) : COVER_NAMES[albumVariant];
+      pLabel(c, labelTxt, 468, 48, p[3], 13);
+    }
+    function drawCover(c, a) {
+      const p = COVER_PALETTES[albumVariant];
+      const fill = pGradient(c, 64, 149, [p[3], p[2], p[1]]);
+      for (let i = 0; i < 24; i++) {
+        const x = 256 + 13.5 * i;
+        const h = 3 + 145 * Math.max(a[2 * i], a[2 * i + 1]);
+        pRoundedRect(c, x, 215 - h, 9, h, 4);
+        c.fillStyle = fill;
+        c.fill();
+        if (h > 3) pRect(c, x, 210 - h, 9, 2, p[3]);
+      }
+    }
+
+    function drawPlasma(c, a) {
+      if (!plasmaLayer) {
+        const surface = document.createElement('canvas');
+        surface.width = 180;
+        surface.height = 75;
+        const pc = surface.getContext('2d');
+        const palette = ['#010411', '#061536', '#156184', '#3fe9c5', '#152b56', '#080217', '#460765', '#fa307d', '#ffce76', '#d3368c', '#220738', '#010411']
+          .map((hex) => parseInt(hex.slice(1), 16));
+        const lut = new Uint8Array(768);
+        for (let i = 0; i < 256; i++) {
+          const val = (i * (palette.length - 1)) / 256;
+          const k = Math.floor(val);
+          for (let j = 0; j < 3; j++) {
+            const shift = 16 - 8 * j;
+            const lo = (palette[k] >> shift) & 255;
+            const hi = (palette[k + 1] >> shift) & 255;
+            lut[3 * i + j] = lo + (hi - lo) * (val - k);
+          }
+        }
+        const columns = Array.from({ length: 180 }, (_, i) => {
+          const x = (i - 90) / 24;
+          return { x2: x * x, s: S(x), c: C(x), s15: S(1.5 * x), c15: C(1.5 * x), band: Math.floor((i * BANDS) / 180) };
+        });
+        const image = pc.createImageData(180, 75);
+        const rgba = new Uint8ClampedArray(256 * 4);
+        plasmaLayer = {
+          surface,
+          pc,
+          lut,
+          image,
+          columns,
+          rgba,
+          palette32: new Uint32Array(rgba.buffer),
+          pixels32: new Uint32Array(image.data.buffer)
+        };
+      }
+      const { surface, pc, lut, image, columns, rgba, palette32, pixels32 } = plasmaLayer;
+      const time = tPhase * 0.87;
+      const offset = 24 * S(time * 0.73);
+      const amplitude = 1.4 + bass;
+      const bright = 0.22 + 0.78 * level;
+      for (let i = 0; i < 256; i++) {
+        rgba[i * 4] = lut[i * 3] * bright;
+        rgba[i * 4 + 1] = lut[i * 3 + 1] * bright;
+        rgba[i * 4 + 2] = lut[i * 3 + 2] * bright;
+        rgba[i * 4 + 3] = 255;
+      }
+      let index = 0;
+      for (let j = 0; j < 75; j++) {
+        const y = (j - 37) / 20;
+        const wave = amplitude * C(time + y * 1.5);
+        const ca = C(wave - time), sa = S(wave - time);
+        const cb = C(2 * y + time * 0.7), sb = S(2 * y + time * 0.7);
+        const cc = C(time - y), sc = S(time - y);
+        for (let i = 0; i < 180; i++) {
+          const col = columns[i];
+          const p = col.c15 * ca - col.s15 * sa + (col.s * cb + col.c * sb) + C(0.23 * (col.x2 + y * y) + time * 1.3 + (col.s * cc + col.c * sc));
+          pixels32[index++] = palette32[(276 + 47 * p + offset + 17 * a[col.band]) & 255];
+        }
+      }
+      pc.putImageData(image, 0, 0);
+      c.drawImage(surface, 0, 0, VW, VH);
+    }
+
+    function fractalBackground(c) {
+      c.translate(300, 125);
+      pGlow(c, 0, 0, 211, '#361137');
+      pGlow(c, -175, 5, 160, '#0a2541');
+      pGlow(c, 175, -5, 160, '#0a2541');
+    }
+    function drawFractal(c, a) {
+      c.translate(300, 125);
+      const twist = 0.59 + 0.36 * S(tPhase * 0.82) + 0.16 * bass;
+      const patterns = [new Path2D(), new Path2D(), new Path2D(), new Path2D()];
+      function branch(x, y, r, angle, n) {
+        const dx = C(angle) * r;
+        const dy = S(angle) * r;
+        const p = patterns[n];
+        const thickness = 0.26 + 0.15 * a[n * 11];
+        p.moveTo(x, y);
+        p.lineTo(x + 0.43 * dx - thickness * dy, y + 0.43 * dy + thickness * dx);
+        p.lineTo(x + dx, y + dy);
+        p.lineTo(x + 0.43 * dx + thickness * dy, y + 0.43 * dy - thickness * dx);
+        p.closePath();
+        if (n) {
+          const size = r * (0.56 + 0.075 * a[44 - n * 12]);
+          branch(x + dx, y + dy, size, angle + twist, n - 1);
+          branch(x + dx, y + dy, size, angle - twist, n - 1);
+          if (n > 1) branch(x + 0.43 * dx, y + 0.43 * dy, size * 0.8, angle + Math.PI, n - 1);
+        }
+      }
+      for (let i = 0; i < 8; i++) {
+        branch(0, 0, 50 + 12 * bass + 5 * a[i * 6], tPhase * 0.16 + (i * TWO_PI) / 8, 3);
+      }
+      const ink = ['#69fff3', '#52c8ff', '#f683ec', '#ffd692'];
+      c.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 4; i++) {
+        c.strokeStyle = ink[i];
+        if (i > 0) {
+          c.globalAlpha = 0.055 + 0.045 * level;
+          c.lineWidth = 5 + i;
+          c.stroke(patterns[i]);
+        }
+        c.globalAlpha = 0.22 + level * 0.59;
+        c.lineWidth = 0.9 + i * 0.28;
+        c.stroke(patterns[i]);
+      }
+      c.globalAlpha = 1;
+      pGlow(c, 0, 0, 14 + 17 * bass, '#ffc059');
+      c.globalCompositeOperation = 'source-over';
+    }
+
+    function drawMetal(c, a) {
+      if (!metalLayer) {
+        const surface = document.createElement('canvas');
+        surface.width = 256;
+        surface.height = 108;
+        const mc = surface.getContext('2d');
+        const image = mc.createImageData(surface.width, surface.height);
+        const reflection = mc.createLinearGradient(0, 0, 256, 0);
+        const stops = [
+          [0, '#050914'], [0.09, '#273353'], [0.14, '#819db9'], [0.165, '#f9ffff'],
+          [0.191, '#7995be'], [0.22, '#09112a'], [0.28, '#172849'], [0.42, '#89cefc'],
+          [0.49, '#fcffff'], [0.504, '#deecff'], [0.542, '#050718'], [0.64, '#101831'],
+          [0.71, '#996552'], [0.74, '#ffe6c7'], [0.79, '#593540'], [0.84, '#101732'],
+          [0.93, '#02030b'], [1, '#050914']
+        ];
+        for (const [offset, color] of stops) reflection.addColorStop(offset, color);
+        mc.fillStyle = reflection;
+        mc.fillRect(0, 0, 256, 1);
+        metalLayer = {
+          surface,
+          mc,
+          image,
+          pixels: new Uint32Array(image.data.buffer),
+          chrome: new Uint32Array(mc.getImageData(0, 0, 256, 1).data.buffer),
+          waves: new Float32Array(256)
+        };
+      }
+      const { surface, mc, image, pixels, chrome, waves } = metalLayer;
+      for (let i = 0; i < 256; i++) {
+        const x = (i - 128) / 45;
+        const band = (i * 47) / 255;
+        const k = Math.floor(band);
+        const ripple = a[k] + (a[Math.min(47, k + 1)] - a[k]) * (band - k);
+        waves[i] = 0.65 * S(x * 2.4 + tPhase) + 0.43 * C(x * 3.8 - tPhase * 0.8) + 0.15 * ripple;
+      }
+      let index = 0;
+      for (let j = 0; j < 108; j++) {
+        const y = (j - 54) / 36;
+        const drift = S(2 * y - tPhase * 0.75);
+        for (let i = 0; i < 256; i++) {
+          const u = (i - 128) / 45 + 0.42 * drift;
+          const v = y + waves[i] * 0.56;
+          const slope = v * (1 + 0.28 * bass) + 0.55 * S(2 * u + v * v + tPhase * 0.63) + 0.39 * C(u * u * 0.67 + v * 3.4 - tPhase);
+          pixels[index++] = chrome[(128 + 112 * slope) & 255];
+        }
+      }
+      mc.putImageData(image, 0, 0);
+      c.globalAlpha = 0.42 + 0.58 * level;
+      c.drawImage(surface, 0, 0, VW, VH);
+      c.globalAlpha = 1;
+    }
+
+    function lissajousBackground(c) {
+      pGlow(c, 300, 125, 256, '#033839');
+      for (let i = 0; i <= VW; i += 25) pLine(c, i, 0, i, VH, '#62e7ce17');
+      for (let j = 0; j <= VH; j += 25) pLine(c, 0, j, VW, j, '#62e7ce17');
+      pLine(c, 300, 0, 300, VH, '#5effce4d');
+      pLine(c, 0, 125, VW, 125, '#5effce4d');
+    }
+    function drawLissajous(c, a) {
+      const w = 110 + 143 * level;
+      const h = 57 + 49 * bass;
+      c.globalCompositeOperation = 'lighter';
+      for (let j = 3; j >= 0; j--) {
+        const phase = 1.14 * tPhase - j * 0.077;
+        c.beginPath();
+        for (let i = 0; i <= 360; i++) {
+          const ang = (i * TWO_PI) / 360;
+          const x = 300 + w * S(3 * ang + phase) + 22 * a[19] * S(7 * ang - phase);
+          const y = 125 + h * S(4 * ang) + 12 * a[34] * C(9 * ang + phase * 2);
+          c.lineTo(x, y);
+        }
+        c.strokeStyle = j ? '#288fff' : '#30ffae';
+        c.lineWidth = j ? 1.6 : 7;
+        c.globalAlpha = (0.12 + 0.68 * level) * (j ? 0.5 / j : 0.17);
+        c.stroke();
+        if (!j) {
+          c.globalAlpha = 0.38 + 0.59 * level;
+          c.lineWidth = 1.7;
+          c.strokeStyle = '#90ffcf';
+          c.stroke();
+        }
+      }
+      c.globalAlpha = 1;
+      c.globalCompositeOperation = 'source-over';
+    }
+
+    function retroBackground(c) {
+      pRect(c, 0, 0, VW, VH, '#060a15');
+      for (let j = 0; j < 20; j++) pRect(c, 14, 14 + j * 8, 572, 6, '#131f28');
+      pRect(c, 14, 184, 572, 53, '#04171c');
+      for (let x = 17; x < 590; x += 12) pRect(c, x, 184, 1, 53, '#10514f66');
+      pLine(c, 14, 210, 586, 210, '#1a675d');
+    }
+    function drawRetro(c, a) {
+      const retroFill = pGradient(c, 16, 163, ['#ff274b', '#ff8c22', '#ffea35', '#86f527', '#12df62', '#00ad87']);
+      for (let i = 0; i < BANDS; i++) {
+        const x = 14 + i * 12;
+        const h = Math.round(a[i] * 20) * 8;
+        if (h) pRect(c, x, 174 - h, 10, h, retroFill);
+      }
+      for (let j = 0; j < 20; j++) pRect(c, 14, 20 + j * 8, 572, 2, '#060a15');
+      for (let i = 0; i < BANDS; i++) {
+        const x = 14 + i * 12;
+        pRect(c, x + 10, 14, 2, 160, '#060a15');
+        if (peaks[i] > 0.01) pRect(c, x, 171 - Math.round(20 * peaks[i]) * 8, 10, 3, '#fffbd4');
+      }
+      c.beginPath();
+      for (let i = 0; i < BANDS; i++) {
+        const y = 210 + (i % 2 ? 1 : -1) * Math.round(23 * a[i]);
+        const x = 17 + i * 12;
+        c.lineTo(x, y);
+        c.lineTo(x + 5, y);
+      }
+      c.strokeStyle = '#61ffe5';
+      c.lineWidth = 2;
+      c.stroke();
+    }
+
+    // -------------------------------------------------------------------------
+    // REGISTRO DELLE 21 MODALITÀ
+    // -------------------------------------------------------------------------
+    const VIZ_GROUPS = [
+      { id: 'tactical', label: 'Tattici — Potenziati' },
+      { id: 'meters', label: 'Spettro & Strumenti' },
+      { id: 'fx', label: 'Psichedelici & FX' }
+    ];
+
+    const VIZ_MODES = [
+      // Tattici potenziati (5)
+      { id: 'bars', name: 'Barre Winamp', group: 'tactical', badge: 'HD+', fit: false, translucent: true, bgColor: 'rgba(4,8,16,0.58)', draw: drawBars },
+      { id: 'wave', name: 'Oscilloscopio', group: 'tactical', badge: 'HD+', fit: false, translucent: true, bgColor: 'rgba(3,16,18,0.68)', draw: drawWave },
+      { id: 'nebula', name: 'Nebulosa Orbitale', group: 'tactical', badge: 'HD+', fit: true, translucent: true, bgColor: 'rgba(4,8,16,0.55)', background: orbitBackground, draw: drawNebulaOrbit },
+      { id: 'warp', name: 'Iperspazio', group: 'tactical', badge: 'HD+', fit: false, translucent: true, bgColor: 'rgba(4,8,16,0.5)', background: starfieldBackground, draw: drawWarpStarfield },
+      { id: 'terrain', name: 'Campo di Battaglia', group: 'tactical', badge: '3D+', fit: false, translucent: true, bgColor: 'rgba(4,8,16,0.62)', draw: drawTerrain },
+
+      // Spettro & Strumenti (9)
+      { id: 'leds', name: 'LED 48 Bande', group: 'meters', fit: false, bgColor: '#020309', background: ledsBackground, draw: drawLeds },
+      { id: 'retro', name: 'Retro Segmenti', group: 'meters', fit: false, bgColor: '#060a15', background: retroBackground, draw: drawRetro },
+      { id: 'equalizer', name: 'Barre 3D', group: 'meters', fit: false, bgColor: '#020309', background: equalizerBackground, draw: drawEqualizer },
+      { id: 'mirror', name: 'Specchio', group: 'meters', fit: false, bgColor: '#020309', draw: drawMirror },
+      { id: 'cascade', name: 'Cascata', group: 'meters', fit: false, bgColor: '#03060a', draw: drawCascade },
+      { id: 'waterfall', name: 'Spettrogramma', group: 'meters', fit: false, bgColor: '#050611', draw: drawWaterfall },
+      { id: 'matrix', name: 'Matrice LED', group: 'meters', fit: false, bgColor: '#0c0603', draw: drawMatrix },
+      { id: 'meters', name: 'VU Meter', group: 'meters', fit: true, bgColor: '#020309', background: metersBackground, draw: drawMeters },
+      { id: 'cover', name: 'Copertina', group: 'meters', fit: true, bgColor: '#05060b', background: coverBackground, draw: drawCover },
+
+      // Psichedelici & FX (7)
+      { id: 'flow', name: 'Flow', group: 'fx', fit: false, bgColor: '#020309', background: flowBackground, draw: drawFlow },
+      { id: 'tunnel', name: 'Tunnel 3D', group: 'fx', fit: false, bgColor: '#020309', draw: drawTunnel },
+      { id: 'dust', name: 'Scintille', group: 'fx', fit: false, bgColor: '#020309', draw: drawDust },
+      { id: 'plasma', name: 'Plasma', group: 'fx', fit: false, bgColor: '#010411', draw: drawPlasma },
+      { id: 'fractal', name: 'Frattale', group: 'fx', fit: true, bgColor: '#020309', background: fractalBackground, draw: drawFractal },
+      { id: 'metal', name: 'Metallo Liquido', group: 'fx', fit: false, bgColor: '#020309', draw: drawMetal },
+      { id: 'lissajous', name: 'Lissajous', group: 'fx', fit: true, bgColor: '#020309', background: lissajousBackground, draw: drawLissajous }
+    ];
+
+    let activeModeIndex = 0;
+
+    // Elementi UI del visualizzatore
+    const btnVizPrev = document.getElementById('btn-viz-prev');
+    const btnVizNext = document.getElementById('btn-viz-next');
+    const btnVizCatalog = document.getElementById('btn-viz-catalog');
+    const btnVizCatalogClose = document.getElementById('btn-viz-catalog-close');
+    const btnVizFx = document.getElementById('btn-viz-fx');
+    const btnVizFxClose = document.getElementById('btn-viz-fx-close');
+    const btnVizFxReset = document.getElementById('btn-viz-fx-reset');
+    const vizCatalogDrawer = document.getElementById('viz-catalog-drawer');
+    const vizCatalogBody = document.getElementById('viz-catalog-body');
+    const vizFxBar = document.getElementById('viz-fx-bar');
+    const vizCurrentLabel = document.getElementById('viz-current-label');
+    const vizCurrentIndex = document.getElementById('viz-current-index');
+    const vizSwatches = document.getElementById('viz-swatches');
+    const vizAutoGroup = document.getElementById('viz-auto-group');
+    const vizCoverVariants = document.getElementById('viz-cover-variants');
+    const rangeGlow = document.getElementById('range-viz-glow');
+    const rangeGain = document.getElementById('range-viz-gain');
+    const rangeSpeed = document.getElementById('range-viz-speed');
+    const valGlow = document.getElementById('val-viz-glow');
+    const valGain = document.getElementById('val-viz-gain');
+    const valSpeed = document.getElementById('val-viz-speed');
+
+    function saveVizPrefs() {
+      try {
+        localStorage.setItem(VIZ_PREFS_KEY, JSON.stringify({
+          modeId: VIZ_MODES[activeModeIndex].id,
+          style: vizStyle,
+          schedule: vizSchedule,
+          albumVariant
+        }));
+      } catch (_) {}
+    }
+
+    function loadVizPrefs() {
+      try {
+        const raw = localStorage.getItem(VIZ_PREFS_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed.modeId) {
+          const idx = VIZ_MODES.findIndex((m) => m.id === parsed.modeId);
+          if (idx >= 0) activeModeIndex = idx;
+        }
+        if (parsed.style) {
+          vizStyle = {
+            color: Number.isInteger(parsed.style.color) && VIZ_TONES[parsed.style.color] ? parsed.style.color : 0,
+            glow: Math.max(0, Math.min(100, Number(parsed.style.glow) || 0)),
+            gain: Math.max(50, Math.min(200, Number(parsed.style.gain) || 100)),
+            speed: Math.max(50, Math.min(200, Number(parsed.style.speed) || 100))
+          };
+        }
+        if (VIZ_SCHEDULES.some((s) => s.value === parsed.schedule)) vizSchedule = parsed.schedule;
+        if (Number.isInteger(parsed.albumVariant) && COVER_PALETTES[parsed.albumVariant]) albumVariant = parsed.albumVariant;
+      } catch (_) {}
+    }
+
+    function applyVizStyle() {
+      const tone = VIZ_TONES[vizStyle.color];
+      if (tone.stops.length) {
+        document.querySelectorAll('#viz-tone feComponentTransfer > *').forEach((channel, i) => {
+          const vals = tone.stops.map((hex) => parseInt(hex.slice(i * 2, i * 2 + 2), 16) / 255);
+          channel.setAttribute('tableValues', vals.join(' '));
+        });
+      }
+      document.querySelector('#viz-bloom feComposite').setAttribute('k3', vizStyle.glow / 100);
+      const filters = [];
+      if (vizStyle.color) filters.push('url(#viz-tone)');
+      if (vizStyle.glow) filters.push('url(#viz-bloom)');
+      canvas.style.filter = filters.join(' ') || 'none';
+
+      // Aggiorna UI controlli
+      rangeGlow.value = vizStyle.glow;
+      rangeGain.value = vizStyle.gain;
+      rangeSpeed.value = vizStyle.speed;
+      valGlow.textContent = `${vizStyle.glow}%`;
+      valGain.textContent = `${vizStyle.gain}%`;
+      valSpeed.textContent = `${vizStyle.speed}%`;
+
+      const modified = vizStyle.color !== 0 || vizStyle.glow !== 0 || vizStyle.gain !== 100 || vizStyle.speed !== 100;
+      btnVizFx.classList.toggle('fx-active', modified);
+      btnVizFx.classList.toggle('auto-active', vizSchedule !== 0);
+
+      vizSwatches.querySelectorAll('.viz-swatch').forEach((el, i) => {
+        el.classList.toggle('active', i === vizStyle.color);
+      });
+      vizAutoGroup.querySelectorAll('.viz-mode-btn').forEach((el) => {
+        el.classList.toggle('active', String(vizSchedule) === el.dataset.sched);
+      });
+      vizCoverVariants.querySelectorAll('.viz-mode-btn').forEach((el) => {
+        el.classList.toggle('active', String(albumVariant) === el.dataset.coverVariant);
+      });
+    }
+
+    function setVizMode(index) {
+      activeModeIndex = ((index % VIZ_MODES.length) + VIZ_MODES.length) % VIZ_MODES.length;
+      const m = VIZ_MODES[activeModeIndex];
+      activeMode = m.id;
+      backdropKey = '';
+      vizElapsed = 0;
+      vizAutoPending = false;
+      waveHistory.length = 0;
+      vizCurrentLabel.textContent = m.name;
+      vizCurrentIndex.textContent = `${activeModeIndex + 1}/${VIZ_MODES.length}`;
+      vizCatalogBody.querySelectorAll('.viz-card').forEach((card) => {
+        card.classList.toggle('active', card.dataset.mode === m.id);
+      });
+      saveVizPrefs();
+    }
+
+    function buildVizUI() {
+      // Catalogo per categorie
+      vizCatalogBody.innerHTML = '';
+      VIZ_GROUPS.forEach((grp) => {
+        const groupEl = document.createElement('div');
+        groupEl.className = 'viz-group';
+        const lbl = document.createElement('div');
+        lbl.className = 'viz-group-label';
+        lbl.textContent = grp.label;
+        const grid = document.createElement('div');
+        grid.className = 'viz-grid';
+        VIZ_MODES.forEach((m, idx) => {
+          if (m.group !== grp.id) return;
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'viz-card';
+          card.dataset.mode = m.id;
+          card.innerHTML = `<span>${m.name}</span>${m.badge ? `<span class="viz-card-tag">${m.badge}</span>` : ''}`;
+          card.addEventListener('click', () => {
+            setVizMode(idx);
+            vizCatalogDrawer.classList.remove('open');
+            vizCatalogDrawer.setAttribute('aria-hidden', 'true');
+          });
+          grid.appendChild(card);
+        });
+        groupEl.append(lbl, grid);
+        vizCatalogBody.appendChild(groupEl);
+      });
+
+      // Swatches palette
+      vizSwatches.innerHTML = '';
+      VIZ_TONES.forEach((tone, i) => {
+        const sw = document.createElement('button');
+        sw.type = 'button';
+        sw.className = 'viz-swatch';
+        sw.textContent = tone.name;
+        sw.style.background = tone.stops.length
+          ? `linear-gradient(120deg, #${tone.stops.slice(1).join(', #')})`
+          : 'linear-gradient(120deg, #147ef2, #1cd7be, #ef5ca1, #ffc765)';
+        sw.addEventListener('click', () => {
+          vizStyle.color = i;
+          applyVizStyle();
+          saveVizPrefs();
+        });
+        vizSwatches.appendChild(sw);
+      });
+
+      // Pulsanti auto-rotazione
+      vizAutoGroup.innerHTML = '';
+      VIZ_SCHEDULES.forEach((s) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'viz-mode-btn';
+        b.dataset.sched = String(s.value);
+        b.textContent = s.label;
+        b.addEventListener('click', () => {
+          vizSchedule = s.value;
+          vizElapsed = 0;
+          vizAutoPending = false;
+          applyVizStyle();
+          saveVizPrefs();
+        });
+        vizAutoGroup.appendChild(b);
+      });
+
+      // Varianti fallback Copertina
+      vizCoverVariants.querySelectorAll('.viz-mode-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          albumVariant = parseInt(btn.dataset.coverVariant, 10) || 0;
+          backdropKey = '';
+          applyVizStyle();
+          saveVizPrefs();
+        });
+      });
+
+      // Slider FX
+      rangeGlow.addEventListener('input', () => { vizStyle.glow = Number(rangeGlow.value); applyVizStyle(); saveVizPrefs(); });
+      rangeGain.addEventListener('input', () => { vizStyle.gain = Number(rangeGain.value); applyVizStyle(); saveVizPrefs(); });
+      rangeSpeed.addEventListener('input', () => { vizStyle.speed = Number(rangeSpeed.value); applyVizStyle(); saveVizPrefs(); });
+      btnVizFxReset.addEventListener('click', () => {
+        vizStyle = { ...DEFAULT_STYLE };
+        vizSchedule = 0;
+        vizElapsed = 0;
+        applyVizStyle();
+        saveVizPrefs();
+      });
+
+      // Toolbar buttons
+      btnVizPrev.addEventListener('click', () => setVizMode(activeModeIndex - 1));
+      btnVizNext.addEventListener('click', () => setVizMode(activeModeIndex + 1));
+      btnVizCatalog.addEventListener('click', () => {
+        const willOpen = !vizCatalogDrawer.classList.contains('open');
+        vizCatalogDrawer.classList.toggle('open', willOpen);
+        vizCatalogDrawer.setAttribute('aria-hidden', String(!willOpen));
+        if (willOpen) {
+          vizFxBar.classList.remove('open');
+          vizFxBar.setAttribute('aria-hidden', 'true');
+        }
+      });
+      btnVizCatalogClose.addEventListener('click', () => {
+        vizCatalogDrawer.classList.remove('open');
+        vizCatalogDrawer.setAttribute('aria-hidden', 'true');
+      });
+      btnVizFx.addEventListener('click', () => {
+        const willOpen = !vizFxBar.classList.contains('open');
+        vizFxBar.classList.toggle('open', willOpen);
+        vizFxBar.setAttribute('aria-hidden', String(!willOpen));
+        if (willOpen) {
+          vizCatalogDrawer.classList.remove('open');
+          vizCatalogDrawer.setAttribute('aria-hidden', 'true');
+        }
+      });
+      btnVizFxClose.addEventListener('click', () => {
+        vizFxBar.classList.remove('open');
+        vizFxBar.setAttribute('aria-hidden', 'true');
+      });
+
+      // Scorciatoie tastiera (escluso quando si digita nella ricerca)
+      document.addEventListener('keydown', (e) => {
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+        if (e.key === 'Escape') {
+          vizCatalogDrawer.classList.remove('open');
+          vizCatalogDrawer.setAttribute('aria-hidden', 'true');
+          vizFxBar.classList.remove('open');
+          vizFxBar.setAttribute('aria-hidden', 'true');
+        } else if (e.key === 'ArrowRight') {
+          setVizMode(activeModeIndex + 1);
+        } else if (e.key === 'ArrowLeft') {
+          setVizMode(activeModeIndex - 1);
+        }
+      });
+    }
+
+    vizInvalidateBackdrop = () => { backdropKey = ''; litGrid = null; };
+    vizOnTrackChange = () => { if (vizSchedule === 'track') vizAutoPending = true; };
+
+    loadVizPrefs();
+    buildVizUI();
+    applyVizStyle();
+    setVizMode(activeModeIndex);
+
+    // Campionamento logaritmico FFT -> rawBands (0..1)
+    function sampleSpectrum(dt) {
+      if (isAudioCtxInitialized && !useFallbackSim && isPlaying) {
+        analyser.getByteFrequencyData(freqData);
+        if (!bandBinMap.length) buildBandBinMap(audioCtx.sampleRate || 44100, analyser.fftSize);
+        for (let i = 0; i < BANDS; i++) {
+          const { b0, b1, tilt } = bandBinMap[i];
+          const lo = Math.floor(b0);
+          const hi = Math.floor(b1);
+          let val;
+          if (lo === hi) {
+            const frac = b0 - lo;
+            const next = Math.min(freqData.length - 1, lo + 1);
+            val = freqData[lo] * (1 - frac) + freqData[next] * frac;
+          } else {
+            let maxV = 0;
+            let sumV = 0;
+            let count = 0;
+            for (let k = lo; k <= hi; k++) {
+              const v = freqData[k];
+              if (v > maxV) maxV = v;
+              sumV += v;
+              count++;
+            }
+            val = maxV * 0.65 + (sumV / Math.max(1, count)) * 0.35;
+          }
+          // Curva di risposta leggera + tilt alte frequenze + gain utente
+          rawBands[i] = Math.min(1, (val / 255) * tilt * (vizStyle.gain / 100));
+        }
+      } else if (isPlaying) {
+        // Simulazione procedurale 48 bande quando AudioContext non è disponibile
+        simPhase += dt * 3.1;
+        const beat = Math.pow(Math.max(0, S(simPhase * 1.15)), 4);
+        const gain = vizStyle.gain / 100;
+        for (let i = 0; i < BANDS; i++) {
+          const u = i / (BANDS - 1);
+          const lowBump = E(-Math.pow((u - 0.08) / 0.14, 2)) * (0.45 + 0.55 * beat);
+          const midSweep = E(-Math.pow((u - (0.42 + 0.16 * S(simPhase * 0.35))) / 0.22, 2)) * (0.42 + 0.32 * Math.abs(S(simPhase * 0.8 + i * 0.12)));
+          const hiSpark = u * (0.18 + 0.28 * Math.abs(C(simPhase * 2.1 + i * 0.45)));
+          const jitter = 0.9 + Math.random() * 0.2;
+          rawBands[i] = Math.min(1, (lowBump + midSweep + hiSpark) * 0.88 * jitter * gain);
+        }
+      } else {
+        rawBands.fill(0);
+      }
+    }
+
+    // MAIN DRAW LOOP
+    function draw(now = performance.now()) {
+      requestAnimationFrame(draw);
+
+      if (document.hidden) {
+        lastFrameTime = now;
+        return;
+      }
+
+      const rawDt = (now - lastFrameTime) / 1000;
+      lastFrameTime = now;
+      const dt = Math.min(0.1, Math.max(0.001, rawDt || 1 / 60));
+
+      if (canvasW === 0 || canvasH === 0) {
+        resizeCanvas();
+        if (canvasW === 0 || canvasH === 0) return;
+      }
+
+      sampleSpectrum(dt);
+
+      const speed = vizStyle.speed / 100;
+      const motion = dt * speed;
+      const decay = 1 - E(-3 * dt * speed);
+
+      const row = new Float32Array(BANDS);
+      let change = 0;
+      let beatBass = 0;
+      let bassSum = 0, midSum = 0, trebleSum = 0, energySum = 0;
+      level = 0;
+      bass = 0;
+
+      for (let i = 0; i < BANDS; i++) {
+        const input = rawBands[i];
+        row[i] = Math.max(input, rows[0][i] - motion * 2.6);
+        // Rilascio esponenziale fluido (~0.6s da fondo scala a speed 100%)
+        const band = Math.max(input, envelope[i] - (envelope[i] + 0.2) * decay);
+        change += Math.abs(band - envelope[i]);
+        envelope[i] = band;
+        peaks[i] = Math.max(band, peaks[i] - motion * 0.73);
+
+        energySum += band;
+        if (band > level) level = band;
+        if (i < 10) {
+          bassSum += band;
+          if (band > bass) bass = band;
+          if (row[i] > beatBass) beatBass = row[i];
+        } else if (i < 30) {
+          midSum += band;
+        } else {
+          trebleSum += band;
+        }
+      }
+
+      mid = midSum / 20;
+      treble = trebleSum / 18;
+      totalEnergy = energySum / BANDS;
+
+      rows.unshift(row);
+      rows.pop();
+
+      // Avanzamento fase fluido e beat detector per Scintille
+      tPhase += motion * Math.max(isPlaying ? 0.28 : 0, (2 * change) / (2 + change));
+      burstTime += motion;
+      while (bursts.length && burstTime - bursts[0].birth >= 1.65) bursts.shift();
+      if (isPlaying && beatBass > 0.16 && beatBass > previousBass + 0.065 && burstTime - lastBeat > 0.18) {
+        if (bursts.length >= 12) bursts.shift();
+        bursts.push({ birth: burstTime - 0.04, force: 0.43 + beatBass });
+        lastBeat = burstTime;
+      }
+      previousBass = beatBass;
+
+      // Auto-rotazione (solo mentre riproduce e con catalogo chiuso)
+      if (isPlaying && vizSchedule !== 0 && !vizCatalogDrawer.classList.contains('open')) {
+        if (vizSchedule === 'track') {
+          if (vizAutoPending) setVizMode(activeModeIndex + 1);
+        } else {
+          vizElapsed += dt;
+          if (vizElapsed >= vizSchedule) setVizMode(activeModeIndex + 1);
+        }
+      }
+
+      // Aggiornamento Telemetria UI
+      telBass.style.width = `${Math.min(100, (bassSum / 10) * 125)}%`;
+      telMid.style.width = `${Math.min(100, mid * 135)}%`;
+      telTreble.style.width = `${Math.min(100, treble * 155)}%`;
+
+      if (isPlaying) {
+        const db = Math.round(totalEnergy * 40 - 40);
+        signalDb.textContent = `POTENZA: ${db} DB`;
+        bpmCounter += 1;
+        if (bpmCounter > 28) {
+          bpmCounter = 0;
+          bpmValue = 108 + Math.round(bass * 48);
+        }
+        telLeft.textContent = `EST. BPM: ${bpmValue}`;
+        const channels = ['MONO-L', 'STEREO-L/R', 'DOLBY-M'];
+        telRight.textContent = `CH: ${channels[Math.floor(mid * 4) % channels.length]}`;
+      } else {
+        signalDb.textContent = 'POTENZA: -INF DB';
+        telLeft.textContent = 'EST. BPM: PENDING';
+        telRight.textContent = 'CH: ATTESA';
+      }
+
+      // Rendering modalità corrente con backdrop caching e fit opzionale
+      const m = VIZ_MODES[activeModeIndex];
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+
+      if (m.background) {
+        const bgKey = `${m.id}|${albumVariant}|${coverVersion}|${canvasW}x${canvasH}`;
+        if (backdropKey !== bgKey) {
+          if (backdropCanvas.width !== canvasW) backdropCanvas.width = canvasW;
+          if (backdropCanvas.height !== canvasH) backdropCanvas.height = canvasH;
+          const bc = backdropCanvas.getContext('2d');
+          bc.setTransform(1, 0, 0, 1, 0, 0);
+          if (m.translucent) {
+            bc.clearRect(0, 0, canvasW, canvasH);
+            bc.fillStyle = m.bgColor || 'rgba(4,8,16,0.55)';
+          } else {
+            bc.fillStyle = m.bgColor || '#020309';
+          }
+          bc.fillRect(0, 0, canvasW, canvasH);
+          bc.save();
+          if (m.fit) {
+            const k = Math.min(canvasW / VW, canvasH / VH);
+            bc.setTransform(k, 0, 0, k, (canvasW - VW * k) / 2, (canvasH - VH * k) / 2);
+          } else {
+            bc.setTransform(canvasW / VW, 0, 0, canvasH / VH, 0, 0);
+          }
+          m.background(bc);
+          bc.restore();
+          backdropKey = bgKey;
+          if (m.id === 'leds') litGrid = buildLitGrid(canvasW, canvasH);
+        }
+        ctx.clearRect(0, 0, canvasW, canvasH);
+        ctx.drawImage(backdropCanvas, 0, 0);
+      } else {
+        if (m.translucent) {
+          ctx.clearRect(0, 0, canvasW, canvasH);
+          ctx.fillStyle = m.bgColor || 'rgba(4,8,16,0.58)';
+        } else {
+          ctx.fillStyle = m.bgColor || '#020309';
+        }
+        ctx.fillRect(0, 0, canvasW, canvasH);
+      }
+
+      if (m.fit) {
+        const k = Math.min(canvasW / VW, canvasH / VH);
+        ctx.setTransform(k, 0, 0, k, (canvasW - VW * k) / 2, (canvasH - VH * k) / 2);
+      } else {
+        ctx.setTransform(canvasW / VW, 0, 0, canvasH / VH, 0, 0);
+      }
+
+      m.draw(ctx, envelope, dt);
+      ctx.restore();
+    }
 
     // Play action trigger
     playBtn.addEventListener('click', () => {
       togglePlay();
     });
 
-    // Particles/Stars for background starfield and warp modes
-    const stars = [];
-    for (let i = 0; i < 150; i++) {
-      stars.push({
-        x: Math.random() - 0.5,
-        y: Math.random() - 0.5,
-        z: Math.random(),
-        size: Math.random() * 1.5 + 0.5
-      });
-    }
-
-    // Telemetry calculations
-    let bpmValue = 120;
-    let bpmCounter = 0;
-    let peakHz = 0;
-
-    // Simulation variables for procedural visualizer if AudioContext is blocked
-    let simPhase = 0;
-
-    // MAIN DRAW LOOP
-    function draw() {
-      requestAnimationFrame(draw);
-      
-      const width = canvas.width / window.devicePixelRatio;
-      const height = canvas.height / window.devicePixelRatio;
-      
-      if (width === 0 || height === 0) return;
-      
-      // Clean canvas
-      ctx.fillStyle = 'rgba(4, 8, 16, 0.25)'; // slight trail effect
-      ctx.fillRect(0, 0, width, height);
-
-      let bass = 0;
-      let mid = 0;
-      let treble = 0;
-      let totalEnergy = 0;
-
-      if (isAudioCtxInitialized && !useFallbackSim) {
-        analyser.getByteFrequencyData(dataArray);
-        
-        // Split frequencies for telemetry
-        // index range: 0 to 128 (for 256 fftSize)
-        const len = dataArray.length;
-        
-        for (let i = 0; i < len; i++) {
-          totalEnergy += dataArray[i];
-          if (i < len * 0.15) {
-            bass += dataArray[i];
-          } else if (i < len * 0.6) {
-            mid += dataArray[i];
-          } else {
-            treble += dataArray[i];
-          }
-        }
-        
-        bass = Math.round((bass / (len * 0.15)));
-        mid = Math.round((mid / (len * 0.45)));
-        treble = Math.round((treble / (len * 0.4)));
-        totalEnergy = Math.round(totalEnergy / len);
-      } else {
-        // FALLBACK PROCEDURAL SIMULATION based on music playing status
-        if (isPlaying) {
-          simPhase += 0.05;
-          const progress = audio.currentTime;
-          
-          // Generate procedural waves based on sound playing and sine waves
-          const bassSim = Math.abs(Math.sin(simPhase * 1.2) * 90) + (Math.sin(simPhase * 4.5) * 20 + 30);
-          const midSim = Math.abs(Math.cos(simPhase * 0.8) * 80) + (Math.sin(simPhase * 6) * 15 + 20);
-          const trebleSim = Math.abs(Math.sin(simPhase * 2.3) * 60) + (Math.cos(simPhase * 10) * 10 + 15);
-          
-          // Add random jitter to simulate spikes
-          bass = Math.max(0, Math.min(255, bassSim * (0.8 + Math.random() * 0.4)));
-          mid = Math.max(0, Math.min(255, midSim * (0.8 + Math.random() * 0.4)));
-          treble = Math.max(0, Math.min(255, trebleSim * (0.8 + Math.random() * 0.4)));
-          totalEnergy = Math.round((bass + mid + treble) / 3);
-
-          // Populate dataArray with simulated frequency values
-          const len = dataArray.length;
-          for (let i = 0; i < len; i++) {
-            let amp = 0;
-            if (i < len * 0.2) {
-              amp = bass * (1 - i / (len * 0.2));
-            } else if (i < len * 0.6) {
-              const localRatio = (i - len * 0.2) / (len * 0.4);
-              amp = mid * (1 - Math.abs(localRatio - 0.5) * 2);
-            } else {
-              const localRatio = (i - len * 0.6) / (len * 0.4);
-              amp = treble * (1 - localRatio);
-            }
-            // Add wave noise
-            dataArray[i] = Math.max(0, Math.min(255, amp + Math.sin(simPhase * 5 + i * 0.5) * 15));
-          }
-        } else {
-          // Zeroed levels when paused
-          bass = 0;
-          mid = 0;
-          treble = 0;
-          totalEnergy = 0;
-          dataArray.fill(0);
-        }
-      }
-
-      // Update UI Telemetry Bars
-      telBass.style.width = `${Math.min(100, (bass / 255) * 100)}%`;
-      telMid.style.width = `${Math.min(100, (mid / 255) * 100)}%`;
-      telTreble.style.width = `${Math.min(100, (treble / 255) * 100)}%`;
-
-      // Update dB Power Telemetry
-      if (isPlaying) {
-        const db = Math.round((totalEnergy / 255) * 40 - 40);
-        signalDb.textContent = `POTENZA: ${db} DB`;
-        
-        // Simulated Dynamic BPM for UI flavor
-        bpmCounter += 1;
-        if (bpmCounter > 30) {
-          bpmCounter = 0;
-          bpmValue = 110 + Math.round((bass / 255) * 45);
-        }
-        telLeft.textContent = `EST. BPM: ${bpmValue}`;
-        
-        const channels = ["MONO-L", "STEREO-L/R", "DOLBY-M"];
-        telRight.textContent = `CH: ${channels[Math.floor((mid/100)) % channels.length]}`;
-      } else {
-        signalDb.textContent = "POTENZA: -INF DB";
-        telLeft.textContent = "EST. BPM: PENDING";
-        telRight.textContent = "CH: ATTESA";
-      }
-
-      // VISUALIZATION DRAW MODES
-      if (activeMode === 'bars') {
-        // Classic Winamp Spectrum Analyzer Bars
-        const barCount = 42;
-        const barWidth = (width / barCount);
-        const gap = 3;
-        
-        for (let i = 0; i < barCount; i++) {
-          // Sample from frequency data array
-          const sampleIndex = Math.floor((i / barCount) * dataArray.length);
-          const val = dataArray[sampleIndex] || 0;
-          
-          // Scaled height
-          const barHeight = (val / 255) * (height * 0.7);
-          const x = i * barWidth;
-          const y = height - barHeight;
-
-          // Gradient color: Yellow-neon, turning into red at peaks
-          const gradient = ctx.createLinearGradient(x, height, x, y);
-          gradient.addColorStop(0, 'rgba(245, 196, 0, 0.15)');
-          gradient.addColorStop(0.3, '#F5C400');
-          gradient.addColorStop(0.8, '#ff6600');
-          gradient.addColorStop(1, '#C0281C');
-
-          ctx.fillStyle = gradient;
-          ctx.fillRect(x + gap/2, y, barWidth - gap, barHeight);
-
-          // Top peak pixel dot
-          const peakY = Math.max(0, height - barHeight - 4);
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
-          ctx.fillRect(x + gap/2, peakY, barWidth - gap, 2);
-        }
-
-        // Draw scanlines grid overlay
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.08)';
-        for (let y = 0; y < height; y += 4) {
-          ctx.fillRect(0, y, width, 1);
-        }
-
-      } else if (activeMode === 'wave') {
-        // Glowing Oscilloscope Line
-        ctx.beginPath();
-        ctx.lineWidth = 3;
-        
-        // Glowing color based on frequency power
-        ctx.strokeStyle = `rgba(245, 196, 0, ${0.5 + (bass / 510)})`;
-        ctx.shadowColor = '#F5C400';
-        ctx.shadowBlur = 10;
-        
-        const sliceWidth = width / dataArray.length;
-        let x = 0;
-
-        for (let i = 0; i < dataArray.length; i++) {
-          // Normalize to oscillate around the vertical center of the canvas
-          const val = (dataArray[i] / 255.0);
-          const y = (height / 2) + (val - 0.5) * (height * 0.6) * Math.sin(i * 0.05 + simPhase);
-
-          if (i === 0) {
-            ctx.moveTo(x, y);
-          } else {
-            ctx.lineTo(x, y);
-          }
-
-          x += sliceWidth;
-        }
-
-        ctx.lineTo(width, height / 2);
-        ctx.stroke();
-        ctx.shadowBlur = 0; // reset glow
-
-        // Add telemetry grids
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        // Horizontal reference line
-        ctx.moveTo(0, height / 2);
-        ctx.lineTo(width, height / 2);
-        // Vertical grids
-        for (let gx = 0; gx < width; gx += 50) {
-          ctx.moveTo(gx, 0);
-          ctx.lineTo(gx, height);
-        }
-        ctx.stroke();
-
-      } else if (activeMode === 'nebula') {
-        // Circular Pulsing Nebula Orbit
-        const centerX = width / 2;
-        const centerY = height / 2;
-        const radius = Math.min(centerX, centerY) * 0.45 + (bass / 255) * 30;
-
-        // Draw glowing nebula gas clouds
-        const pulseRatio = (bass / 255);
-        const radGrad = ctx.createRadialGradient(
-          centerX, centerY, radius * 0.4,
-          centerX, centerY, radius * 1.5
-        );
-        radGrad.addColorStop(0, 'rgba(10, 31, 60, 0)');
-        radGrad.addColorStop(0.5, `rgba(245, 196, 0, ${0.05 + pulseRatio * 0.15})`);
-        radGrad.addColorStop(0.8, `rgba(192, 40, 28, ${pulseRatio * 0.08})`);
-        radGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-        
-        ctx.fillStyle = radGrad;
-        ctx.beginPath();
-        ctx.arc(centerX, centerY, radius * 1.6, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Draw Cover Art in the center of the orbit if loaded
-        if (currentCoverImageObj) {
-          ctx.save();
-          ctx.beginPath();
-          ctx.arc(centerX, centerY, radius * 0.62, 0, Math.PI * 2);
-          ctx.clip();
-          ctx.drawImage(currentCoverImageObj, centerX - radius * 0.62, centerY - radius * 0.62, radius * 1.24, radius * 1.24);
-          ctx.restore();
-        }
-
-        // Draw orbital particle points
-        ctx.beginPath();
-        ctx.lineWidth = 2;
-        ctx.strokeStyle = '#F5C400';
-        ctx.shadowColor = '#F5C400';
-        ctx.shadowBlur = 15;
-
-        const count = 72;
-        for (let i = 0; i < count; i++) {
-          const angle = (i / count) * Math.PI * 2 + simPhase * 0.3;
-          const index = Math.floor((i / count) * dataArray.length);
-          const amp = (dataArray[index] / 255) * 50;
-          
-          const r = radius + amp;
-          const px = centerX + Math.cos(angle) * r;
-          const py = centerY + Math.sin(angle) * r;
-
-          if (i === 0) {
-            ctx.moveTo(px, py);
-          } else {
-            ctx.lineTo(px, py);
-          }
-
-          // Draw small star at node
-          ctx.fillStyle = 'white';
-          ctx.fillRect(px - 2, py - 2, 4, 4);
-        }
-        ctx.closePath();
-        ctx.stroke();
-        ctx.shadowBlur = 0; // reset
-
-        // Draw Super Earth Emblem outline inside
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.arc(centerX, centerY, radius * 0.7, 0, Math.PI * 2);
-        ctx.stroke();
-
-      } else if (activeMode === 'warp') {
-        // Hyperspace Jump Starfield
-        const centerX = width / 2;
-        const centerY = height / 2;
-        const warpSpeed = 0.015 + (bass / 255) * 0.07; // speed pulses to the bass!
-
-        stars.forEach(star => {
-          star.z -= warpSpeed;
-          if (star.z <= 0) {
-            star.z = 1;
-            star.x = Math.random() - 0.5;
-            star.y = Math.random() - 0.5;
-          }
-
-          const k = 200 / star.z;
-          const px = star.x * k + centerX;
-          const py = star.y * k + centerY;
-
-          if (px >= 0 && px < width && py >= 0 && py < height) {
-            // Draw star tail
-            const oldK = 200 / (star.z + warpSpeed);
-            const opx = star.x * oldK + centerX;
-            const opy = star.y * oldK + centerY;
-
-            // Star color varies by velocity intensity (yellow / neon blue / white)
-            ctx.beginPath();
-            ctx.lineWidth = star.size * (1 + (bass / 255) * 1.5);
-            ctx.strokeStyle = `rgba(232, 224, 204, ${1 - star.z})`;
-            ctx.moveTo(opx, opy);
-            ctx.lineTo(px, py);
-            ctx.stroke();
-          }
-        });
-
-        // Glowing circle indicators in corners to match tactical HUD
-        ctx.strokeStyle = 'rgba(245, 196, 0, 0.15)';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.arc(centerX, centerY, 50 + (mid / 255) * 10, 0, Math.PI * 2);
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.arc(centerX, centerY, 150 + (bass / 255) * 20, 0, Math.PI * 2);
-        ctx.setLineDash([5, 15]);
-        ctx.stroke();
-        ctx.setLineDash([]); // reset
-
-      } else if (activeMode === 'terrain') {
-        // Campo di Battaglia 3D (Volo radente su terreno alieno wireframe con rilievi bilanciati)
-        const rows = 22;
-        const cols = 32;
-        const gridWidth = width * 1.6;
-        const gridHeight = height * 1.2;
-        
-        const originX = width / 2;
-        const originY = height * 0.68; // Posizionamento bilanciato
-        const cellW = gridWidth / cols;
-        const cellH = gridHeight / rows;
-        
-        const tilt = 0.48; // Prospettiva isometrica
-        const bassImpact = (bass / 255);
-        
-        // Offset di scorrimento in avanti (volo radente continuo verso l'utente)
-        const terrainSpeed = 0.04 + bassImpact * 0.08;
-        if (!window.terrainOffset) window.terrainOffset = 0;
-        window.terrainOffset += terrainSpeed;
-        const scrollOffset = window.terrainOffset;
-        
-        // Griglia di punti 3D trasformati in prospettiva 2D con scorrimento continuo
-        const points = [];
-        for (let r = 0; r <= rows; r++) {
-          points[r] = [];
-          
-          const virtualR = r - (scrollOffset % 1);
-          const rowRatio = virtualR / rows;
-          const zScale = 0.15 + rowRatio * 0.85; // Prospettiva di profondità radente
-          
-          for (let c = 0; c <= cols; c++) {
-            const distFromCenter = Math.abs(c - cols / 2) / (cols / 2);
-            const globalR = Math.floor(scrollOffset) + r;
-            
-            // Rumore montuoso bilanciato
-            const ridgeNoise = Math.pow(Math.abs(Math.sin(globalR * 0.35 + c * 0.25)), 2.2);
-            const peakNoise = Math.sin(globalR * 0.15 + c * 0.5) * Math.cos(c * 0.1 - globalR * 0.3);
-            
-            // Frequenza audio abbinata all'indice della griglia
-            const freqIdx = Math.floor((( (r * cols + c) / (rows * cols) )) * dataArray.length * 0.85);
-            const rawVal = dataArray[freqIdx] || 0;
-            const audioNorm = Math.pow(rawVal / 255, 1.2);
-            
-            // Elevazione ricalibrata per evitare saturazione visiva
-            let elevation = audioNorm * 85 * zScale; // Spinta dinamica audio
-            elevation += ridgeNoise * 65 * zScale;   // Creste montuose
-            elevation += Math.abs(peakNoise) * 30 * zScale;
-            
-            if (distFromCenter > 0.35 || distFromCenter < 0.15) {
-              elevation += bassImpact * 40 * zScale;
-            }
-            
-            // Posizionamento in prospettiva
-            const worldX = (c - cols / 2) * cellW * zScale;
-            const worldY = (virtualR - rows / 2) * cellH * tilt;
-            
-            const screenX = originX + worldX;
-            const screenY = originY + worldY - elevation;
-            
-            points[r][c] = { x: screenX, y: screenY, elevation: elevation, zScale: zScale, rRatio: rowRatio };
-          }
-        }
-
-        // 1. Disegno linee trasversali (orizzontali del terreno)
-        for (let r = 0; r <= rows; r++) {
-          ctx.beginPath();
-          let sumElev = 0;
-          for (let c = 0; c <= cols; c++) {
-            const p = points[r][c];
-            sumElev += p.elevation;
-            if (c === 0) ctx.moveTo(p.x, p.y);
-            else ctx.lineTo(p.x, p.y);
-          }
-          
-          const avgElev = sumElev / (cols + 1);
-          const fadeFar = Math.max(0, Math.min(1, (r / rows) * 1.5 - 0.1));
-          
-          // Palette ricalibrata: Verde tattico dominante, Giallo ambra sui rilievi, Rosso isolato solo per picchi estremi
-          ctx.shadowBlur = 0;
-          if (avgElev > 75) {
-            ctx.strokeStyle = `rgba(255, 50, 0, ${fadeFar * 0.95})`; // Rosso Magma solo per vette estreme
-            ctx.lineWidth = 1.8;
-            ctx.shadowColor = '#FF3200';
-            ctx.shadowBlur = 6;
-          } else if (avgElev > 42) {
-            ctx.strokeStyle = `rgba(245, 196, 0, ${fadeFar * 0.9})`; // Giallo ambra intenso per rilievi alti
-            ctx.lineWidth = 1.4;
-            ctx.shadowColor = '#F5C400';
-            ctx.shadowBlur = 3;
-          } else if (avgElev > 18) {
-            ctx.strokeStyle = `rgba(57, 255, 20, ${fadeFar * 0.8})`; // Verde neon tattico dominante per colline e terreno
-            ctx.lineWidth = 1.2;
-          } else {
-            ctx.strokeStyle = `rgba(0, 229, 255, ${fadeFar * 0.5})`; // Ciano neon per valli fonde
-            ctx.lineWidth = 1.0;
-          }
-          ctx.stroke();
-          ctx.shadowBlur = 0; // Reset
-        }
-
-        // 2. Disegno linee longitudinali (profondità di volo)
-        for (let c = 0; c <= cols; c++) {
-          ctx.beginPath();
-          for (let r = 0; r <= rows; r++) {
-            const p = points[r][c];
-            if (r === 0) ctx.moveTo(p.x, p.y);
-            else ctx.lineTo(p.x, p.y);
-          }
-          const alpha = 0.12 + (Math.abs(c - cols / 2) / (cols / 2)) * 0.3;
-          ctx.strokeStyle = `rgba(57, 255, 20, ${alpha * 0.7})`; // Tonalità verde tattica anche per i vettori di profondità
-          ctx.lineWidth = 1.0;
-          ctx.stroke();
-        }
-
-        // 3. Evidenziazione dei picchi delle montagne con marcatori tattici brillanti (Snowcaps / Beacons)
-        for (let r = 0; r <= rows; r++) {
-          for (let c = 0; c <= cols; c++) {
-            const p = points[r][c];
-            if (p.elevation > 70 * p.zScale && p.rRatio > 0.15) {
-              const alpha = Math.min(1, (p.elevation / (110 * p.zScale)));
-              ctx.fillStyle = `rgba(255, 255, 255, ${alpha * 0.9})`;
-              ctx.shadowColor = '#FFFFFF';
-              ctx.shadowBlur = 5;
-              const pointSize = Math.max(1.5, 2.8 * p.zScale);
-              ctx.fillRect(p.x - pointSize / 2, p.y - pointSize / 2, pointSize, pointSize);
-              ctx.shadowBlur = 0;
-            }
-          }
-        }
-
-        // 4. Linea dell'orizzonte tattico
-        const horizonY = originY - (rows / 2) * cellH * tilt;
-        ctx.strokeStyle = 'rgba(245, 196, 0, 0.4)';
-        ctx.lineWidth = 1;
-        ctx.setLineDash([4, 8]);
-        ctx.beginPath();
-        ctx.moveTo(0, horizonY);
-        ctx.lineTo(width, horizonY);
-        ctx.stroke();
-        ctx.setLineDash([]); // reset
-      }
-    }
-
     // Start Draw Loop
-    draw();
+    requestAnimationFrame(draw);
 
     // Initial Loading
     window.addEventListener('DOMContentLoaded', () => {
